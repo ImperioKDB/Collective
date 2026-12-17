@@ -11,7 +11,8 @@
     "test": "node --test test/*.test.ts",
     "start": "node src/server.ts",
     "verify": "npm run build && npm test",
-    "browser": "node test/browser.ts"
+    "browser": "node test/browser.ts",
+    "memory": "node src/memory/demo.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.3",

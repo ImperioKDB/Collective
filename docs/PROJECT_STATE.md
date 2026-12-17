@@ -3,11 +3,11 @@
 | Field | Value |
 |---|---|
 | Document ID | DOC-STATE |
-| Last updated | 2026-12-17 |
-| Phase | Revival R0 — Foundation |
-| Current task | P1.0 — Local foundation |
-| Status | P1.0 implemented on review branch. Windows qualification pending |
-| Review branch | feat/p1-0-local-foundation |
+| Last updated | 2026-12-18 |
+| Phase | Phase 1 — Personal continuity |
+| Current task | P1.1 — Project memory |
+| Status | P1.1 in review. Linux verification passed. Windows verification pending |
+| Review branch | feat/p1-1-project-memory |
 | Historical baseline | 42eef11f2ad238d4a51acdeb9eb7789dc5638c84 (main as inspected) |
 
 Update this file after every task. A task completes only after deliverables, actual validation and founder approval. This review branch does not change main or authorize implementation.
@@ -71,7 +71,7 @@ Official guidance supports examining a local Codex workflow, optional ChatGPT pl
 | R0.5 | MVP scope, reference case, requirement traceability/reconciliation and acceptance gates | Approved |
 | R0.6 | Architecture, decisions, quality standards and roadmap | Approved by founder at 04f10cf |
 
-**Current decision** — Founder approved the [R0.6 architecture](architecture/R0.6_ARCHITECTURE.md), foundation consolidation and P1.0 on a separate branch. ADR-001 through ADR-006 are accepted for implementation subject to validation. No approval for live inference, paid services or production access.
+**Current decision** — Founder reported the P1.0 Windows pass and authorized proceeding with P1.1. See [delivery evidence](../task.md) and [memory demo](../README.md). P1.2 is the next planned milestone. Main is unchanged. No live provider or production access.
 
 ## 6. Document index
 
@@ -108,3 +108,5 @@ Official guidance supports examining a local Codex workflow, optional ChatGPT pl
 - 2026-12-17: Founder approved R0.6 and authorized merging the foundation through a reviewed PR and beginning P1.0. Earlier proposal labels reflect the original decision record.
 
 - 2026-12-17: PR #1 merged as 10f5f18. P1.0 on feat/p1-0-local-foundation adds local diagnostics and synthetic probes. Linux verification passed. Windows, manual accessibility and personal pilot measurement remain open. See [task.md](../task.md) and [startup instructions](../README.md). No provider, deployment or real project access.
+
+- 2026-12-18: PR #2 marked ready following the reported Windows pass. P1.1 builds on d5b1d7a. SQLite project history and recovery, task ownership and criterion review are implemented as an internal module. All 23 Linux tests passed. No new dependencies or charges.

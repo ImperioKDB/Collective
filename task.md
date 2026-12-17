@@ -4,12 +4,12 @@
 
 **User outcome.** Resume the right task from two local projects without reconstructing the original chat. Preserve quality criteria, approved scope and remaining uncertainty through a change of worker. ₦0 additional service spend.
 
-**Status.** P1.0 local diagnostics implemented for review. No paid services, deployments or real project onboarding. Start with synthetic data. Dates follow measured progress after implementation authorization.
+**Status.** P1.1 project memory implemented for review. No paid services, deployments or real project onboarding. Start with synthetic data. Dates follow measured progress after implementation authorization.
 
 | Milestone | Deliverable | Exit evidence | Status |
 |---|---|---|---|
-| P1.0 | Validate Windows runtime, dependency pins, local session protections and Git inspection against malicious configuration. Establish two disposable fixture repositories. | Reproducible local build, supported SQLite and stdio smoke checks, no outbound requests, selected trees unchanged. Capture baseline time, memory and design decisions. | Linux passed, Windows pending |
-| P1.1 | Domain and durable store. Projects, objectives, criteria, dependencies, checkpoints, evidence and owner decisions. | C02, C03, C05, C08. Forced termination, restore and duplicate submission evidence. | Pending |
+| P1.0 | Validate Windows runtime, dependency pins, local session protections and Git inspection against malicious configuration. Establish two disposable fixture repositories. | Reproducible local build, supported SQLite and stdio smoke checks, no outbound requests, selected trees unchanged. Capture baseline time, memory and design decisions. | Linux verified, founder reported Windows pass |
+| P1.1 | Domain and durable store. Projects, objectives, criteria, dependencies, checkpoints, evidence and owner decisions. | C02, C03, C05, C08. Forced termination, restore and duplicate submission evidence. | Linux passed, Windows pending |
 | P1.2 | Read-only collector and resume decisions. Compare worktree fingerprints and missing artifacts. | C01, C04, C06. Test junctions, unchanged status flags, concurrent mutation, disconnected paths and revocation. | Pending |
 | P1.3 | Portfolio, objective editor, evidence review and recovery UI. | Keyboard and 360px journeys, state coverage, visual review and C08. No hidden stale state. | Pending |
 | P1.4 | Sanitized Markdown and optional local MCP bridge. Include engineering requirements in both. | C06, C07, C09. Projection parity, no unauthorized tools, offline fallback and quality regression drill. | Pending |
@@ -29,3 +29,12 @@ For every milestone record the exact source revision, relevant working tree stat
 - Nine Node tests passed. SQLite rollback, empty MCP tool list via stdio, two temporary Git repositories with unchanged tree fingerprints, unsupported configuration, symlink and unexpected output rejection, origin, Host, CSRF, session expiry and revocation.
 - Headless Chromium 158.0.8127.0 supplied separately for this environment. At 360, 768 and 1440px first completed checks took 926, 354 and 371ms respectively in one warm-machine run. No horizontal overflow, axe findings or non-loopback page requests observed. Keyboard rerun, reload and end-session checks passed. This measures the diagnostic page only. It does not establish C10 performance, process-wide network isolation or WCAG conformance.
 - P1.0 only inspects synthetic projects. SQLite is in memory and MCP exposes no tools. No persistent checkpoints or provider connections. Local use assumes trusted installed binaries and user account. No Windows, forced-crash persistence, untrusted project admission or live provider tests. Use verify.ps1 on Windows before closing P1.0. Stop the process and return to the documentation baseline for rollback.
+
+## P1.1 evidence · 18 December 2026
+
+- Founder reported P1.0 passed on Windows. No separate logs supplied. GitHub PR #2 ready for review, no CI runs or reviews observed at handoff.
+- Linux with Node 24.24.0 and Git 2.56.1. TypeScript and production build passed. 23 tests passed, including 14 memory cases across C02, C03, C05 and C08.
+- C02 rejects missing criteria and dependency cycles, gates readiness on prerequisites and approval. C03 terminated a subprocess before and after SQLite commit, verified full previous or new state, rejected corrupted history and reported a restore gap. C05 covered stale writers, duplicate operations and results, interrupted ownership and reconciliation. C08 covered self-reports, missing, conflicting and mismatched evidence, acceptance, rejection, reopening and invalidation.
+- Two disposable projects reopened at versions 4 and 3, with an interrupted assignment blocked and a second task awaiting approval. Restore matched both versions. No external project data.
+- Unchanged diagnostics UI rechecked in Chromium at 360, 768 and 1440px. First checks 430, 392 and 382ms respectively in one run. No axe violations, overflow or non-loopback page requests observed. No visual change or live provider test.
+- Windows qualification for P1.1 remains pending. Caller identities, digests and evidence are fixture inputs. Real worktree checks belong to P1.2, user-facing workflow to P1.3. Roll back by returning to the P1.0 branch. The demo removes only its own temporary data.
