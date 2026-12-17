@@ -1,96 +1,51 @@
-# Collective - Project Brief
+# Collective — Project Brief (revival)
 
 | Field | Value |
 |---|---|
 | Document ID | DOC-BRIEF |
-| Version | 0.1 (remediated draft, pending founder approval) |
-| Last updated | 2026-11-18 |
-| Detail lives in | `docs/PRODUCT_REQUIREMENTS.md` (requirements), `docs/PROJECT_STATE.md` (status) |
+| Version | 0.2-revival (draft) |
+| Last updated | 2026-12-17 |
+| Status | In review; founder-approved revival decisions, proposed scope |
+| Sources | PRODUCT_REQUIREMENTS.md (requirements); PROJECT_STATE.md (authorization and status) |
 
-## 1. What Collective is
+## 1. Vision
 
-Collective is a public SaaS platform: a **universal autonomous multi-model AI workforce**.
+**One objective. An entire AI workforce.**
 
-Tagline: **"One objective. An entire AI workforce."**
+Collective is a provider-neutral platform where users manage outcomes instead of separately coordinating AI conversations. A user specifies an objective and acceptance criteria, permits necessary tools and data, and receives a plan, durable progress, coordinated work and independently verified evidence of the outcome. Long-term it is a public SaaS workforce platform, with managed models, BYOK, native and external agents, permission-scoped memory, optional workforce view and hybrid execution.
 
-A user states an objective. Collective plans it, assigns tasks to specialised AI agents, lets them collaborate through structured messages, verifies the result independently and returns a completion report. The user manages outcomes, not separate AI conversations.
+## 2. Initial customer and problem
 
-## 2. The problem it solves
+[DECISION] Developers and founders managing multiple AI-assisted projects. They face unfinished tasks, switching between agents and accounts, interrupted sessions, fragmented context, stale project status and repeated handoffs. The product should reduce the manual coordination required to carry a project to completion, not simply increase access to models.
 
-- Users act as the integration layer, copying context between AI chats and tools.
-- Context is fragmented and not shared across conversations.
-- Work is tied to one model although models differ in quality, cost, speed and availability.
-- The producing model usually checks its own work.
-- Autonomy is either absent or unbounded.
-- Multi-step AI spend is opaque.
+The founder is the first design partner. Collective is intended to make it possible to see which projects need attention, which task should happen next, what work is verified, what is blocked and who or what can safely resume it.
 
-## 3. Positioning
+## 3. Confirmed decisions (2026-12-17)
 
-- Not a chatbot (the unit of work is an objective).
-- Not only a coding agent (software engineering is one use case among research, business operations and personal productivity).
-- Not a model vendor (provider-neutral; roles are model-independent).
+- Existing authorized agent accounts and model APIs. Official supported integration surfaces only; actual entitlement must be qualified.
+- Hybrid cloud/local execution, with explicit placement and permissions.
+- Autonomous by default within permissions; action-specific approval for sensitive actions.
+- Determine initial development budget after feasibility research; no paid spending or billing activation authorized.
+- Preserve original public SaaS, model-independent roles, provider-neutral architecture, managed access and BYOK direction.
 
-## 4. Confirmed product decisions [DECISION]
+## 4. Proposed initial experience [RECOMMENDATION]
 
-1. Public SaaS, with room for future enterprise deployment.
-2. Modular, provider-neutral architecture.
-3. Agent roles (Researcher, Engineer, Critic, Strategist and others) are model-independent.
-4. Managed model access and BYOK are both supported.
-5. Native Collective agents and external agents are both supported.
-6. Hybrid cloud and local execution.
-7. Persistent projects, shared context and permission-aware memory.
-8. Independent verification and quality control.
-9. Autonomy within user-defined permissions and safety boundaries.
-10. Development is cloud-based (the founder works from an Android device); deployment starts on a founder-confirmed ₦0 monthly budget. Paid services are not assumed during initial development or the initial MVP.
+Portfolio → select project → observe evidence and unresolved work → submit objective and acceptance criteria → plan and dispatch permitted tasks → checkpoint and resume → independently review outputs → report outcome and next actions.
 
-## 5. Architectural direction under consideration [ASSUMPTION - unvalidated]
+Example: an interrupted task in a non-production repository. Collective assembles the exact branch and revision, completed tests, changed files, decisions, blockers and next steps into a portable handoff. A qualified worker receives it automatically; absent an approved integration, user-mediated transfer is shown honestly. Evidence and approvals remain accessible across sessions.
 
-These are candidates. Evaluation happens in P0.2. Do not treat them as final. P0.2 must evaluate the combined feasibility of the free infrastructure and model-access stack: persistent background execution, database access, authentication, quotas, resumability and provider access. Individual free-tier availability is not proof that the complete architecture can operate at ₦0. User-paid BYOK, temporary promotional credits and paid services are separate categories, not equivalent to permanently free managed access.
+## 5. Proposed delivery sequence
 
-| Area | Candidate |
-|---|---|
-| Frontend | Next.js, TypeScript |
-| Backend | Python, FastAPI, Pydantic |
-| Orchestration | LangGraph |
-| Database and auth | Supabase PostgreSQL, Supabase Auth |
-| Queue | PostgreSQL-backed queue or Supabase Queues |
-| Model access | Provider-neutral model gateway with provider adapters |
-| Tools | MCP |
-| External agents | A2A |
-| Cloud execution | Isolated workers or sandboxes |
-| Local execution | Authenticated local runner |
-| Hosting | Vercel (frontend), low-cost Python hosting (backend) |
+1. Personal continuity slice: project inventory, objective and evidence, durable status and handoff, verified resolution, safety policy. This does not establish automated multi-provider execution.
+2. Original autonomous proof: at least two independent AI providers and four distinct agent instances, automated context transfer, separate verification, bounded recovery and transparent cost. Original AC-001–AC-009 retained pending R0.5 review.
+3. Expansion: qualified external agents, native workforce, scoped hybrid execution, deeper memory and collaboration, team and commercial capabilities.
 
-## 6. Core systems and capabilities
+No stack or provider is selected. No application code exists in the inspected baseline. Market differentiation, access to existing accounts, operating cost and automatic execution are hypotheses to validate. The historical zero-cost investigation remains documentary evidence, not proof of current capabilities.
 
-1. **Objective and project management** - objectives, runs, tasks, dependencies, state.
-2. **Agent workforce** - model-independent roles, Director/Planner, specialists, Critic/Verifier.
-3. **Model gateway** - provider adapters, model registry, role-to-model assignment, managed access and BYOK.
-4. **Collaboration layer** - structured messages, hand-offs, shared permitted context, conflict resolution.
-5. **Memory and knowledge** - task context, project memory, permission-aware scopes.
-6. **Execution** - cloud workers and sandboxes; later a local runner.
-7. **Verification** - independent checking, revision loops, completion reports.
-8. **Governance and security** - permissions, budgets, audit log, tenant isolation.
-9. **Observability and cost** - traces, usage, budgets.
-10. **SaaS layer** - accounts, plans, billing, administration.
+## 6. Differentiation hypothesis
 
-## 7. MVP objective
+The initial product is not meant to be another multi-model chat interface, generic project board or single coding agent. It aims to preserve evidence and authority across projects and independent intelligence tools, recover safely from interruption, and verify outcomes rather than display generated responses as completed work. Competitiveness and demand must be tested in R0.3.
 
-Prove that **one objective produces a verified outcome through coordinating agents on at least two AI providers, with no manual transfer of prompts or context by the user.**
+## 7. Current phase
 
-Recommended smallest implementation (see PRS section 19): one reference scenario selected through OQ-001; roles Director, at least two specialists and Critic; sequential execution; durable state; no code execution; no external side effects; invite-only access; hard run budget; BYOK excluded from the proposed MVP; and a measured comparison against a single-model baseline. A critical unresolved dependency is MDL-002: P0.2 must establish whether two genuinely free AI providers can support the proof. No free managed-access solution has been validated. If two suitable free providers cannot be established, the founder must decide whether to revise the MVP proof; paid access must not be introduced silently.
-
-The MVP is all retained P0 requirements. Two formerly P0 requirements are now P1 after remediation because they are not essential to the minimum proof and would otherwise imply budget or extensibility commitments: MDL-003 and MDL-007. MDL-002 remains P0 and is a critical unresolved feasibility dependency, not evidence that free access exists. Excluded features are listed in PRS section 20.
-
-## 8. Long-term product direction
-
-- Full BYOK and managed model access with policy-based, then adaptive, model routing.
-- Code-execution sandboxes, then an authenticated local runner for hybrid execution.
-- External agents through an interoperability protocol, treated as untrusted by default.
-- Persistent project memory with richer retrieval.
-- Team workspaces, approval gates, billing and plans.
-- Enterprise readiness (SSO, dedicated deployment, compliance) as a later option; the design must not preclude it.
-
-## 9. Current status
-
-Phase 0, task P0.1. See `docs/PROJECT_STATE.md`. Nothing is implemented. No technical claim has been validated. P0.1 has been remediated and awaits founder approval; the next task after explicit approval is P0.2, which is not yet approved or started.
+R0.1: revised requirements prepared for founder review. R0.2 integration research, R0.3 competitive validation, R0.4 feasibility/cost, R0.5 approved MVP scope and R0.6 architecture remain future gates. No implementation, spending, account connection or deployment authorized. See PROJECT_STATE.md. The original P0.1 text is preserved in the requirements archive and in Git history.
