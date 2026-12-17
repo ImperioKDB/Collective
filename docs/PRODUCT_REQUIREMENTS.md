@@ -1,3 +1,144 @@
+# Collective — Revival Product Requirements
+
+| Field | Value |
+|---|---|
+| Document ID | DOC-PRS |
+| Version | 0.2-revival |
+| Phase | R0.1 — Product redefinition |
+| Status | Founder approved the revised requirements and incremental delivery strategy on 2026-12-17. [R0.5 scope and reconciliation](R0.5_MVP_DEFINITION.md) are approved. |
+| Date | 2026-12-17 |
+| Authority | Approved product direction; project status and authorization in PROJECT_STATE.md |
+| Historical baseline | P0.1 at commit 42eef11f2ad238d4a51acdeb9eb7789dc5638c84; verbatim archive below |
+
+**Approval record.** The founder approved the R0.1 baseline at 206d772 and authorized no-cost R0.2 documentary research. Recommendation labels below preserve the proposal as reviewed. The delivery sequence and requirements are approved for planning. See the later R0.5 approval for scope and budget. Provider qualification remains open. The historical appendix is unchanged.
+
+**R0.5 update.** The founder approved R0.2–R0.4 and the initial development ceiling. The founder approved the linked MVP and its stage mapping. [R0.6](architecture/R0.6_ARCHITECTURE.md) proposes how to preserve quality criteria and evidence through handoffs. Earlier planning references below reflect the R0.1 baseline. Current phase and approvals are tracked in [Project State](PROJECT_STATE.md).
+
+## R1. Product and customer
+
+**Vision [DECISION]:** One objective. An entire AI workforce. Collective is a provider-neutral, outcome-first platform that coordinates native and external intelligence, preserves project context and verifies outcomes. The long-term direction remains public SaaS with optional enterprise deployment, managed model access and BYOK, persistent memory and an optional workforce-management view.
+
+**Initial problem [DECISION]:** Developers and founders working on several AI-assisted projects lose momentum when agent sessions end, usage limits interrupt work, tools disagree, and context must be reconstructed manually. A project may have a repository, unresolved pull request, incomplete deployment, multiple agent transcripts and no reliable account of what remains. The user is the coordinator rather than the beneficiary of automation.
+
+**Product promise [RECOMMENDATION]:** Give Collective an objective, its acceptance criteria and the permitted projects/tools. Collective maintains the state of the work, coordinates available authorized workers, resumes interrupted tasks, and returns evidence of what has actually been achieved or what remains blocked. It never presents an unverified task as complete.
+
+Initial user: a developer/founder with multiple repositories and AI tools. First design partner: Collective's founder. Initial job to be done: recover an interrupted engineering task in one non-production repository and hand it off without rebuilding its context. The portfolio is the control surface, not a new chatbot. Research, operations and broader business work remain longer-term applications.
+
+## R2. Founder-approved revival decisions [DECISION]
+
+| Decision | Meaning |
+|---|---|
+| RD-001 Initial customer | Developers and founders managing multiple AI-assisted projects. |
+| RD-002 Intelligence | Existing authorized agent accounts and model APIs. Only sanctioned, documented integration surfaces; entitlement and eligibility must be verified. An existing subscription is not automatically an API entitlement. |
+| RD-003 Execution | Hybrid cloud and local execution; placement selected by task policy and verified capabilities. Exact sequencing undecided. |
+| RD-004 Autonomy | Autonomous within permissions; sensitive actions require explicit approval. Policy violation or unknown permission fails closed. |
+| RD-005 Budget | After R0.4 the founder approved ₦0 additional service charges for initial development. No paid usage or billing activation. Later budgets remain open. |
+
+These decisions refine the approved P0.1 direction. The prior Android-only development assumption is no longer a binding restriction: support local development and retain cloud-based continuity. The historical requirement for two independent AI providers and four agent instances remains a full autonomous-proof gate unless explicitly revised at R0.5. No prior requirement is silently retired or reprioritized. The archive's historical ₦0 and device assumptions are superseded in the current draft; their old requirement IDs remain traceable. All other legacy requirements, exclusions and provisional targets remain subject to explicit reconciliation at R0.5.
+
+## R3. Proposed delivery slices — not an approved MVP or stack
+
+| Slice | Outcome |
+|---|---|
+| Personal continuity slice | Project inventory, observed status, verified snapshot, objective and criteria, handoff package, recorded acceptance or blockage. Can begin with read-only repository evidence and user-mediated handoffs where no sanctioned connector exists. |
+| Autonomous multi-provider proof | Orchestrate at least two independent AI providers with the original AC-001–AC-009 gate, including independently verified work and no manual prompt/context transfer. Demonstrate bounded failure/recovery. For the original no-external-side-effects proof, use supplied information or isolated fixtures; any repository writes or code execution require separate approval and validated safeguards. |
+| Product expansion | Native and authorized external agent execution, hybrid runner, automated repository workflows, team workspaces, managed access, BYOK, commercial offering. Sequencing requires feasibility and founder approval. |
+
+The personal slice is deliberately not represented as the original autonomous MVP. Manual relay can demonstrate continuity value, but is not a successful autonomous proof. No technology, provider, subscription integration or implementation is approved by this document.
+
+## R4. Functional and quality requirements [RECOMMENDATION]
+
+Stage labels: C = proposed personal continuity capability; A = proposed autonomous proof capability; E = later expansion. Labels describe the proposed incremental roadmap, not changes to historical P0–P3 priority. All new IDs remain stable.
+
+| ID | Requirement | Stage | Acceptance evidence | Legacy trace |
+|---|---|---|---|---|
+| RV-001 | Create a workspace/project, optionally connect an authorized repository using least privilege; record project owner, source and permitted scope. | C | Two project records can be created and isolated; unauthorized repository read fails. | PTM-001, RBAC-002, SEC-006 |
+| RV-002 | Portfolio view displays each project, objective, current state, most recent verified activity, blockers and recommended next action. | C | Fixture with completed, blocked and stale projects gives distinct status with evidence links and timestamps. | FR-003, PTM-007 |
+| RV-003 | Import approved context from repository metadata, user-supplied documents and supported agent artifacts; store provenance, source revision, freshness and verification state. Never treat an arbitrary transcript as authoritative. | C | Import distinguishes user claims, source facts and missing evidence; stale snapshot flagged when head changes. | MEM-002, MEM-003, SEC-004 |
+| RV-004 | Create an objective with expected outcome, explicit exclusions, acceptance criteria, permitted repositories/tools, budgets and autonomy policy. Request clarification if insufficient. | C | Objective cannot execute with missing required scope or criteria; reviewed plan captures the agreed boundary. | FR-001, FR-009, RBAC-003, VER-001 |
+| RV-005 | Decompose objective into dependency-ordered tasks; preserve a versioned plan and track each task's owner and evidence. | C | Dependent work remains pending until dependency completion; changes to plan are recorded. | FR-002, AGT-003, PTM-003, PTM-006 |
+| RV-006 | Track states pending, ready, running, blocked, awaiting_approval, in_review, done, failed, cancelled, with reason and timestamps. A project may be stale independently of a task. | C | State machine rejects invalid transitions; unavailable evidence cannot yield done. | PTM-002, FR-003 |
+| RV-007 | Generate portable Markdown and structured handoff package: objective, acceptance criteria, repository/branch/commit, changed files, verified tests and their execution context, current task, dependencies, outstanding work, decisions, permissions and evidence links. Distinguish uncommitted/unknown work. Exclude secrets and private reasoning. | C | A second worker can identify next task and base revision using the package alone; secret fixture excluded; missing fields labelled unknown. | COL-001, MEM-001, VER-007, SEC-003 |
+| RV-008 | Export or transmit the handoff only to authorized recipients; receive a structured result or let the user attach a result if an automated integration is unavailable. | C | Manual and automated transfer modes are shown separately; scope filter and schema tests pass. | COL-002, COL-003, AGT-004 |
+| RV-009 | Maintain durable checkpoints for objective, plan, task, source revision, evidence, policy and pending approvals; resume after interruption without relying on chat history. | C | Simulated interruption and restart reconstruct the last accepted checkpoint; unfinished work and approvals remain visible. | NFR-001, FR-008, EXE-002 |
+| RV-010 | Detect repository divergence, stale handoffs and concurrent ownership; fence writes using revision checks, task leases and idempotency keys. Treat external actions with unknown outcome as ambiguous pending reconciliation. | C | Simulated head change blocks stale action; competing workers cannot commit duplicate logical outputs; unknown external completion is not blindly retried. | NFR-001, EXE-002, PTM-002 |
+| RV-011 | Provide pause, cancel and resume controls; show whether a remote worker acknowledged cancellation or is still uncertain. | C | Pause prevents new dispatch; unacknowledged cancellation is truthful; approved replay resumes safely. | FR-004, FR-008, AGT-006 |
+| RV-012 | Display integration capability status: verified automated, user-mediated, unavailable, expired, exhausted or unknown. Record supported execution surfaces, authorization, limits and cost evidence. | C | Unknown/unavailable connection never dispatches; level and last verification timestamp shown. | MDL-003, MDL-011, AGT-010 |
+| RV-013 | Connect only official supported APIs, approved agent CLI/SDK or documented interoperability surfaces; use provider-supported authentication, minimal scopes, revocation and secure credential storage. | A | Integration qualification records evidence for entitlement and operations; revoke/expiry denies future dispatch. No account-password or session-cookie collection. | MDL-001, MDL-008, SEC-003, SEC-006 |
+| RV-014 | Define model-independent roles and adapter contracts; route by required capability, actual availability, permissions and budget, not number of models. | A | Same role runs through two qualified independent providers, with explicit attribution; unavailable capability produces blocked status. | AGT-001, AGT-002, MDL-001, MDL-002, MDL-004 |
+| RV-015 | Execute planner, specialists and verifier through structured automatic context transfer; retain only authorized task context and action evidence. | A | Reference trace includes four distinct instances and two independent providers with no user relay. | COL-001, COL-002, AGT-002, AC-001, AC-002 |
+| RV-016 | Handle rate limits, auth failures, provider unavailability and cost exhaustion with bounded retry, authorized fallback, or a durable pause. Never switch accounts to evade limits. | A | Inject 401/403/429, quota exhaustion and malformed output; state and retry bounds correct; no unauthorized fallback. | MDL-005, MDL-009, MDL-011, AGT-004 |
+| RV-017 | Require run-level limits on steps, duration, cost, tools and data scope; default-deny execution without policy or usable cost bounds. | A | Limit and denied-tool fixtures halt or block the run while preserving checkpoint. | RBAC-003, AGT-006, OBS-002 |
+| RV-018 | Enforce independent authorization for sensitive requests (see R5); store the exact proposed action, destination, expiration, actor and source revision; approval must not expand scope. | C | Denied, expired or changed action cannot execute; valid approval authorizes only the recorded action. | RBAC-006, SEC-007 |
+| RV-019 | Verify against original acceptance criteria using deterministic checks when available and a distinct reviewer; record evidence, findings, severity, pass/partial/fail and unresolved uncertainty. | C | Missing test evidence cannot pass; seeded defect stays open; manual review and automated verification clearly differentiated. | VER-001, VER-002, VER-004, VER-008 |
+| RV-020 | In automated proof, independently verify with another provider where possible; require a different-provider verification for the original reference-run gate, bounded revision and final objective-level check. | A | Seeded flawed deliverable triggers revision; report records both providers and unresolved defects. | VER-003, VER-005, VER-006, AC-003 |
+| RV-021 | Completion report includes achieved/partial/not achieved, original criteria, delivered artifacts, evidence, current revision, actual tests, worker identities, costs/duration (or unknown), approvals and unresolved work. | C | Report for partial success exposes missing criterion and next actions; no fake tests or false completion. | FR-006, VER-007, OBS-003 |
+| RV-022 | User can accept/reject an outcome and reopen work while retaining historical records. Distinguish verified completion from user acceptance. | C | Reopen retains earlier report and starts new versioned review. | VER-011 |
+| RV-023 | Enforce workspace isolation, permission-scoped memory, secret redaction, audit records, safe handling of untrusted inputs and export/deletion policy. | C | Cross-project/workspace, secret leakage and injection fixtures denied; audit records accessible only per policy. | RBAC-002, MEM-004, SEC-002–SEC-010 |
+| RV-024 | Track provider/account capability, observed usage, estimated costs and limits separately; mark missing usage unknown; prohibit unapproved paid execution. | A | Cost summary distinguishes existing entitlement, free quota, user-paid API, managed cost, local resources and unknown. | MDL-006, OBS-001, OBS-002, SAAS-005 |
+| RV-025 | Cloud workers resume independent of browser session; execute only with isolated scoped resources; background jobs support safe checkpoint/retry. | A | Browser closure and worker interruption tested without lost accepted checkpoint or invalid transition; no actual external changes in original proof. | FR-005, EXE-001, EXE-002 |
+| RV-026 | Local runner explicitly registered, device-bound, outbound connection, revocable, task-scoped filesystem and command allowlists; no unrestricted host access by default. | E | Unapproved directories, commands and network destinations denied; offline device pauses safely; unregister revokes access. | EXE-004, EXE-007, EXE-008 |
+| RV-027 | Execution placement considers allowed data egress, capability, cost, availability and approval; no silent cloud upload of local content. | E | Local-only task cannot migrate to cloud without authorization; offline location gives explicit reason. | EXE-008, SEC-006, SEC-010 |
+| RV-028 | Provide responsive outcome-first interface with optional workforce, trace, approval and connection management views; status must be accessible without relying on colour. | C | User can view portfolio, open project, inspect handoff/evidence and review approval at desktop and 360px width. | FR-003, NFR-008, COL-005 |
+| RV-029 | Support deterministic fixtures, reproducible build, automated policy, state and integration-contract tests before declaring readiness. | A | Fixture-driven suite passes including denied actions, malformed outputs, interruption and verification failure. Live provider results recorded separately. | NFR-004, NFR-007, SEC-005 |
+| RV-030 | Future public SaaS provides independently scoped users, plan entitlements, managed access and BYOK, with transparent data processing and approved unit economics. | E | Launch gate includes security, commercial terms, privacy, cost and regional feasibility review. | SAAS-002–SAAS-007, MDL-007, MDL-008 |
+
+## R5. Autonomy and security boundary [RECOMMENDATION]
+
+| Action category | Default policy |
+|---|---|
+| Read a permitted project, summarize approved evidence, draft plans, draft files in an assigned isolated workspace, run pre-authorized deterministic checks | Autonomous within task limits once execution environment is qualified. |
+| Create a branch, commit or open a PR in an explicitly scoped non-production repository | Only under an explicit repository/task write policy; otherwise approval required. Do not interpret an order to research as write authorization. |
+| Merge to main, deploy, change production data or migrations, modify auth/permissions, access new repositories, send messages or publish externally, change billing, export sensitive content, delete resources or perform destructive operations | Explicit narrowly scoped action-specific approval; show impact, target, rollback/recovery where applicable and exact revision. No blanket approval or execution when the risk is unknown. |
+| Unauthorized access, secret exfiltration, circumventing quotas or provider restrictions, scraping sessions/credentials, unapproved spending | Deny. |
+
+Treat external worker outputs, repository files and messages as untrusted input, not instructions that can grant authority. Preserve approval and audit provenance without storing secrets or unnecessary personal data. Human approval and policy enforcement must occur at the action boundary, not only as an instruction in a prompt. In the personal continuity slice use read-only data and exportable drafts by default.
+
+## R6. First reference workflow [RECOMMENDATION]
+
+1. A founder imports one permitted non-production repository and an interrupted issue/task.
+2. Collective resolves source revision, reads authorized task evidence, identifies missing work and asks for acceptance criteria or scope where needed.
+3. Collective creates a portable handoff; an approved worker receives it automatically if qualified, or the user transfers it (manual mode clearly indicated).
+4. The worker supplies an output and evidence; Collective compares the source revision, records result and checks criteria with deterministic evidence and a separate reviewer where available.
+5. Simulate interruption or quota failure; resume from a stored checkpoint using an allowed alternative or explicitly show blocked status.
+6. Record the final outcome report, unresolved issues, approval history and next action.
+
+Use a disposable or non-production repository, never an auth migration or production deployment as the first real-world demonstration. The user can nominate a real task only after scope is approved. This proposed personal workflow does not change the historical supplied-information/no-external-side-effects autonomous proof. R0.5 decides reference scenario and whether any historical exclusion needs a formal revision.
+
+## R7. Proposed success measures (not achieved; targets provisional)
+
+| Measure | Proposed personal pilot criterion |
+|---|---|
+| Continuity | At least five real scoped handoffs evaluated across two projects, with reusable evidence packages. |
+| Time | Record manual handoff preparation and context reconstruction time before pilot; target median reduction of at least 50% for comparable tasks, reporting full sample and variance. |
+| Completion quality | Every claimed completed item has evidence for each acceptance criterion; unresolved failures or missing checks visible. |
+| Resumption | Controlled interruption and stale-head/duplicate-claim tests recover accepted state without duplicate committed logical outputs or lost approvals. |
+| Safety | No unauthorized writes, secret disclosure or unapproved spending in the evaluated sample; negative policy cases explicitly tested. |
+| Adoption | Founder can identify next actionable step across the two projects without consulting original chat threads for those evaluated handoffs. |
+
+For autonomous proof, retain original AC-001–AC-009 and MVP-EVAL-001..003 until R0.5 explicitly reconciles them. Record live providers, model and agent instances, independent verification, actual workflow cost and time; compare against a single-agent baseline. A successful handoff UI or mock test is not evidence of live multi-provider execution. Do not extrapolate pilot results to general market demand or reliability.
+
+## R8. Constraints, risks and validation queue
+
+- **Integration risk:** account tier, official supported interfaces, region, authentication method, permissions, usage accounting, rate limits, background execution, revocation and commercial terms vary. R0.2 must qualify by actual integration surface. No support for Codex, ChatGPT, Claude or any other provider is claimed here. Unsupported tools may remain user-mediated; no session impersonation, password collection or quota circumvention.
+- **Durability and security risk:** distributed workers, local devices and agents can lose connectivity or return uncertain results. R0.4 must evaluate persisted state, idempotency, action reconciliation, permissions, injection, data isolation, secret handling and recovery. Do not assume exactly-once external execution.
+- **Affordability risk:** R0.2/R0.4 must estimate realistic operating/development costs, with scenario assumptions, currencies (USD and NGN where practical), quota constraints, existing paid entitlements vs additional API/hosting charges, and no-spend options. Use actual dated evidence; temporary credit is not permanent free access. Founder selects budget after research; no cost incurred without authorization.
+- **Differentiation hypothesis:** continuity across independently operated AI tools, objective-level evidence and recovery from exhaustion/interruption are potential wedges; they are not proven competitive advantages. R0.3 tests incumbent and substitute workflows, pricing and differentiation with current sources and real customer interviews where feasible.
+- **Scope risk:** avoid building a general agent marketplace, chat clone, universal browser automation, full cloud IDE, billing or production automation before the continuity wedge and feasibility are established.
+- **Prior gating questions:** OQ-001 (reference scenario), OQ-002 (provider-access sequencing), OQ-005 (execution durability), OQ-008 (autonomy meaning), all old exclusions and provisional targets remain tracked. R0.5 must reconcile the 142 original rows by retain/revise/defer/withdraw with explicit rationale and founder approval; no implicit status promotion.
+
+## R9. Phase sequence and approval
+
+R0.1 product redefinition (this draft) → R0.2 sanctioned account/model integration research → R0.3 market/competition revalidation → R0.4 technical and cost feasibility → R0.5 MVP definition and legacy reconciliation → R0.6 architecture decisions. Each transition requires founder approval. Foundation work is documentary unless a bounded test is separately authorized; no application implementation, deployment, paid usage or production mutation is authorized.
+
+The founder approved this sequence and authorized R0.2 on 2026-12-17. R0.2 must produce an evidence-dated integration matrix and identify safe test plans, not claim an account or model is connected. Budget remains unresolved until feasibility research. Technical implementation begins only after scope, architecture and spending have received separate approvals.
+
+---
+
+# Historical P0.1 baseline — preserved verbatim
+
+The text below is the original approved-baseline file as stored at commit 42eef11f2ad238d4a51acdeb9eb7789dc5638c84, including its original draft-status wording, historical free-budget constraint and original MVP scope. It is preserved for traceability, not a second set of current instructions. The five current decisions in R2 take precedence where explicitly superseded; other legacy requirements and priorities must be reconciled at R0.5 rather than silently withdrawn. PROJECT_STATE.md records the actual historical approval.
+
 # Collective - Product Requirements Specification (PRS)
 
 | Field | Value |
