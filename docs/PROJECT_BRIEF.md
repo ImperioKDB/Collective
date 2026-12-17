@@ -5,7 +5,7 @@
 | Document ID | DOC-BRIEF |
 | Version | 0.2-revival |
 | Last updated | 2026-12-17 |
-| Status | R0.1 approved on 2026-12-17. R0.2 research in review. |
+| Status | R0.1 approved on 2026-12-17. R0.2–R0.4 research approved. R0.5 in review. |
 | Sources | PRODUCT_REQUIREMENTS.md (requirements); PROJECT_STATE.md (authorization and status) |
 
 ## 1. Vision
@@ -25,7 +25,7 @@ The founder is the first design partner. Collective is intended to make it possi
 - Existing authorized agent accounts and model APIs. Official supported integration surfaces only; actual entitlement must be qualified.
 - Hybrid cloud/local execution, with explicit placement and permissions.
 - Autonomous by default within permissions; action-specific approval for sensitive actions.
-- Determine initial development budget after feasibility research; no paid spending or billing activation authorized.
+- ₦0 additional service charges for initial development. No paid spending or billing activation authorized.
 - Preserve original public SaaS, model-independent roles, provider-neutral architecture, managed access and BYOK direction.
 
 ## 4. Approved initial experience [DECISION]
@@ -48,4 +48,4 @@ The initial product is not meant to be another multi-model chat interface, gener
 
 ## 7. Current phase
 
-The founder approved R0.1 and the delivery sequence on 2026-12-17. [R0.2 integration research](architecture/R0.2_INTELLIGENCE_INTEGRATION.md) is ready for review. No live account qualification, implementation, deployment or spending occurred. See PROJECT_STATE.md for remaining decisions.
+The founder approved the research through R0.4. [R0.5](R0.5_MVP_DEFINITION.md) proposes a local, offline continuity pilot with read-only project access, portable Markdown and an optional MCP comparison. The separate automated proof remains outstanding. No provider or architecture has been selected.
