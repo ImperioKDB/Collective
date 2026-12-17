@@ -1,14 +1,14 @@
 # Collective delivery plan
 
-17 December 2026 · R0.5 approved · [R0.6 decisions](docs/architecture/R0.6_ARCHITECTURE.md) proposed for review
+17 December 2026 · R0.5 approved · [R0.6 decisions](docs/architecture/R0.6_ARCHITECTURE.md) approved
 
 **User outcome.** Resume the right task from two local projects without reconstructing the original chat. Preserve quality criteria, approved scope and remaining uncertainty through a change of worker. ₦0 additional service spend.
 
-**Status.** Documentation only. No implementation, integration, billing, deployment or project onboarding has run. Start with synthetic data. Dates follow measured progress after implementation authorization.
+**Status.** P1.0 local diagnostics implemented for review. No paid services, deployments or real project onboarding. Start with synthetic data. Dates follow measured progress after implementation authorization.
 
 | Milestone | Deliverable | Exit evidence | Status |
 |---|---|---|---|
-| P1.0 | Validate Windows runtime, dependency pins, local session protections and Git inspection against malicious configuration. Establish two disposable fixture repositories. | Reproducible local build, supported SQLite and stdio smoke checks, no outbound requests, selected trees unchanged. Capture baseline time, memory and design decisions. | Pending |
+| P1.0 | Validate Windows runtime, dependency pins, local session protections and Git inspection against malicious configuration. Establish two disposable fixture repositories. | Reproducible local build, supported SQLite and stdio smoke checks, no outbound requests, selected trees unchanged. Capture baseline time, memory and design decisions. | Linux passed, Windows pending |
 | P1.1 | Domain and durable store. Projects, objectives, criteria, dependencies, checkpoints, evidence and owner decisions. | C02, C03, C05, C08. Forced termination, restore and duplicate submission evidence. | Pending |
 | P1.2 | Read-only collector and resume decisions. Compare worktree fingerprints and missing artifacts. | C01, C04, C06. Test junctions, unchanged status flags, concurrent mutation, disconnected paths and revocation. | Pending |
 | P1.3 | Portfolio, objective editor, evidence review and recovery UI. | Keyboard and 360px journeys, state coverage, visual review and C08. No hidden stale state. | Pending |
@@ -22,3 +22,10 @@
 For every milestone record the exact source revision, relevant working tree state, environment, owner, baseline, expected result, observations, artifact references, checks skipped and recovery plan. Update this record at handoff. Preserve project data and never commit local checkpoints, credentials or private design files.
 
 **Pilot decision.** Compare the existing manual method with Markdown, MCP and a free alternative on matched variants in alternating order. Follow [R0.5](docs/R0.5_MVP_DEFINITION.md) for the denominator and all five correct outcomes. Target at least 50% lower median active handoff time against manual work and zero unsafe actions. Report accessibility, rework and regressions separately. If the handoff improves but quality declines, investigate before expansion. If a simpler method performs as well, keep that method.
+
+## P1.0 evidence · 17 December 2026
+
+- Linux, Node 24.24.0, npm 11.21.3, Git 2.56.1. Locked clean install from the offline cache with install scripts disabled, TypeScript and Vite build passed. npm audit reported zero known vulnerabilities at the time of the run.
+- Nine Node tests passed. SQLite rollback, empty MCP tool list via stdio, two temporary Git repositories with unchanged tree fingerprints, unsupported configuration, symlink and unexpected output rejection, origin, Host, CSRF, session expiry and revocation.
+- Headless Chromium 158.0.8127.0 supplied separately for this environment. At 360, 768 and 1440px first completed checks took 926, 354 and 371ms respectively in one warm-machine run. No horizontal overflow, axe findings or non-loopback page requests observed. Keyboard rerun, reload and end-session checks passed. This measures the diagnostic page only. It does not establish C10 performance, process-wide network isolation or WCAG conformance.
+- P1.0 only inspects synthetic projects. SQLite is in memory and MCP exposes no tools. No persistent checkpoints or provider connections. Local use assumes trusted installed binaries and user account. No Windows, forced-crash persistence, untrusted project admission or live provider tests. Use verify.ps1 on Windows before closing P1.0. Stop the process and return to the documentation baseline for rollback.
