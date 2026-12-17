@@ -5,9 +5,9 @@
 | Document ID | DOC-STATE |
 | Last updated | 2026-12-17 |
 | Phase | Revival R0 — Foundation |
-| Current task | R0.5 — MVP definition |
+| Current task | R0.6 — Architecture and engineering roadmap |
 | Status | Deliverables prepared; awaiting founder review |
-| Review branch | docs/r0-5-mvp-definition |
+| Review branch | docs/r0-6-architecture-roadmap |
 | Historical baseline | 42eef11f2ad238d4a51acdeb9eb7789dc5638c84 (main as inspected) |
 
 Update this file after every task. A task completes only after deliverables, actual validation and founder approval. This review branch does not change main or authorize implementation.
@@ -23,7 +23,7 @@ Update this file after every task. A task completes only after deliverables, act
 | R0.1 | Founder explicitly approved five revival decisions and authorized requirements revision on 2026-12-17. The revised requirements and incremental strategy at 206d772 were subsequently approved on the same date. |
 | R0.2 | Research approved. No live inference or account authorization. |
 | R0.3–R0.4 | Research approved. Market demand and technical performance remain unverified. |
-| R0.5 | Authorized and drafted for founder review. |
+| R0.5 | Approved by founder at 2bd5789. |
 
 Historical project state at the baseline commit remains available verbatim in Git history. Original 142 requirements and their priorities are preserved in the PRS historical appendix, including the original exclusions and evaluation measures. No existing source code was identified in the inspected main baseline. No prior provider, hosting stack or architecture has been adopted.
 
@@ -57,7 +57,7 @@ Official guidance supports examining a local Codex workflow, optional ChatGPT pl
 | R-B2 | Whether continuity and outcome verification provide defensible differentiation and customer demand | R0.3 market validation |
 | R-B3 | Durable background work, hybrid runner safety, authorized routing, storage, data isolation, idempotency and recovery feasibility | R0.4 |
 | R-B4 | Budget and combined realistic cost; prior free-tier evidence not sufficient | Initial development cap approved. Revisit before commercial use |
-| R-B5 | Exact first reference scenario and which historical P0 requirements belong in the first releasable MVP; OQ-001, OQ-002, OQ-005, OQ-008 and historical exclusions/targets | R0.5; no implicit reprioritization |
+| R-B5 | MVP scope and stage mapping approved at R0.5. Operational validation remains open. | First personal pilot and separate autonomous proof |
 | R-B6 | At least two independently qualified providers for original automatic proof, role capability and independent verification | R0.2/R0.4; explicitly revise gate only with founder approval |
 
 ## 5. Revival phase gates
@@ -68,10 +68,10 @@ Official guidance supports examining a local Codex workflow, optional ChatGPT pl
 | R0.2 | Dated official integration/access matrix; entitlement, auth, supported operations, restrictions, cost, evidence classification and bounded qualification plan | Approved |
 | R0.3 | Market/competition and differentiation assessment | Approved. Interviews and testing pending |
 | R0.4 | Technical, security, hybrid and cost feasibility; risk/test plan | Approved. No live tests or expenditure |
-| R0.5 | MVP scope, reference case, requirement traceability/reconciliation and acceptance gates | In review |
-| R0.6 | Reviewed architecture and ADRs, implementation roadmap | Not started / not authorized |
+| R0.5 | MVP scope, reference case, requirement traceability/reconciliation and acceptance gates | Approved |
+| R0.6 | Proposed architecture, decisions, quality standards and roadmap | In review |
 
-**Current decision** — Review [R0.5](R0.5_MVP_DEFINITION.md). The proposed personal release tests two-project recovery and read-only handoffs. Original automatic proof gates remain separate. R0.6 architecture is next after founder approval. No implementation or spending authorized.
+**Current decision** — The founder approved the R0.5 scope and carrying engineering quality requirements across agents. Review [R0.6](architecture/R0.6_ARCHITECTURE.md) and the [roadmap](../task.md). P1.0 is the proposed first implementation milestone. The stack remains proposed. No live integrations, production changes or spending authorized.
 
 ## 6. Document index
 
@@ -79,13 +79,18 @@ Official guidance supports examining a local Codex workflow, optional ChatGPT pl
 |---|---|---|
 | DOC-CLAUDE | CLAUDE.md | R0.1 approved · engineering instructions |
 | DOC-BRIEF | docs/PROJECT_BRIEF.md | R0.1 approved · product overview |
-| DOC-STATE | docs/PROJECT_STATE.md | R0.5 review · status and decisions |
+| DOC-STATE | docs/PROJECT_STATE.md | R0.6 review · status and decisions |
 | DOC-PRS | docs/PRODUCT_REQUIREMENTS.md | R0.1 approved · new requirements and verbatim historical appendix |
 | DOC-P0.2.1-FEASIBILITY | docs/architecture/P0.2.1_ZERO_COST_STACK_FEASIBILITY.md | Historical report; unchanged |
 | DOC-R0.2 | docs/architecture/R0.2_INTELLIGENCE_INTEGRATION.md | Research approved |
 | DOC-R0.3 | docs/R0.3_COMPETITION.md | Research approved |
 | DOC-R0.4 | docs/architecture/R0.4_TECHNICAL_FINANCIAL_FEASIBILITY.md | Research approved |
-| DOC-R0.5 | docs/R0.5_MVP_DEFINITION.md | Proposed MVP and requirement mapping in review |
+| DOC-R0.5 | docs/R0.5_MVP_DEFINITION.md | Approved MVP and mapping |
+| DOC-R0.6 | docs/architecture/R0.6_ARCHITECTURE.md | Proposed ADR-001 to ADR-006 |
+| DOC-PLAN | task.md | Delivery and evidence plan |
+| DOC-AGENTS | AGENTS.md | Contributor workflow |
+| DOC-DESIGN | DESIGN_STANDARD.md | Collective-specific design rules |
+| DOC-CHECK | PES_CHECKLIST.md | Collective release evidence template |
 
 ## 7. Change log
 
@@ -97,3 +102,5 @@ Official guidance supports examining a local Codex workflow, optional ChatGPT pl
 - 2026-12-17: R0.4 evaluated local and hybrid options, six synthetic decisions and three cost scenarios. Hosted providers remain unqualified. No implementation or billing changes.
 
 - 2026-12-17: Founder approved R0.2–R0.4 at aa9c9cc and ₦0 additional development service charges. R0.5 drafted with 30 revival and 142 historical requirements mapped. No pilot results claimed.
+
+- 2026-12-17: R0.5 approved. R0.6 prepared for review. Recounted 43 + 18 = 61 personal requirements, 33 + 9 = 42 autonomous requirements and 66 + 3 = 69 expansion requirements. No requirement moved. Quality profiles and an independent regression comparison are proposed. No application changes.
