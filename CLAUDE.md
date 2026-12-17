@@ -1,6 +1,6 @@
 # CLAUDE.md - Permanent Engineering Instructions for Collective
 
-Read this file at the start of every engineering-agent session in this repository, including Claude, Codex and other authorized workers. It is authoritative subject to explicit founder approvals recorded in PROJECT_STATE.md. The founder approved the R0.1 requirements and incremental delivery strategy on 2026-12-17. The founder approved the R0.2–R0.4 research and the initial development cap. Final MVP scope and architecture still require review.
+Read this file at the start of every engineering-agent session in this repository, including Claude, Codex and other authorized workers. It is authoritative subject to explicit founder approvals recorded in PROJECT_STATE.md. The founder approved the R0.1 requirements and incremental delivery strategy on 2026-12-17. The founder approved the R0.2–R0.4 research and the initial development cap. The founder approved the R0.5 scope. R0.6 architecture is proposed for review. Consult AGENTS.md, task.md, DESIGN_STANDARD.md and PES_CHECKLIST.md for project-specific quality expectations.
 
 ## 1. Identity and direction
 
