@@ -1,6 +1,6 @@
 # CLAUDE.md - Permanent Engineering Instructions for Collective
 
-Read this file at the start of every engineering-agent session in this repository, including Claude, Codex and other authorized workers. It is authoritative subject to explicit founder approvals recorded in PROJECT_STATE.md. This R0.1 revision is in review; do not treat proposed requirements or architecture as approved.
+Read this file at the start of every engineering-agent session in this repository, including Claude, Codex and other authorized workers. It is authoritative subject to explicit founder approvals recorded in PROJECT_STATE.md. The founder approved the R0.1 requirements and incremental delivery strategy on 2026-12-17. Integration recommendations, final MVP scope, budget and architecture still require review.
 
 ## 1. Identity and direction
 
@@ -19,7 +19,7 @@ Established product decisions (founder-confirmed):
 - Persistent projects, shared context, permission-aware memory.
 - Independent verification and permission-controlled autonomy.
 
-Revival decisions confirmed 2026-12-17: initial customers are developers and founders managing multiple AI-assisted projects; integrate authorized existing agent accounts and model APIs through supported documented surfaces only; hybrid execution; default autonomy within permissions with explicit approval for sensitive actions; initial budget to be determined after feasibility research. The long-term workforce vision remains; proposed initial wedge is project continuity and outcome verification.
+Revival decisions confirmed 2026-12-17: initial customers are developers and founders managing multiple AI-assisted projects; integrate authorized existing agent accounts and model APIs through supported documented surfaces only; hybrid execution; default autonomy within permissions with explicit approval for sensitive actions; initial budget to be determined after feasibility research. The long-term workforce vision remains; the approved initial focus is project continuity and outcome verification.
 
 Historical technology choices are **candidates**, not selected, until the revival research and an approved ADR validate them: Next.js + TypeScript, Python + FastAPI + Pydantic, LangGraph, Supabase (PostgreSQL and Auth), PostgreSQL-backed queue or Supabase Queues, MCP, A2A, Vercel, low-cost Python hosting.
 
@@ -117,7 +117,7 @@ The project proceeds in phases. Work only on the task marked **Next approved tas
 
 - Revival R0 is foundation: R0.1 requirements, R0.2 integration research, R0.3 competition, R0.4 technical/cost feasibility, R0.5 MVP scope, R0.6 architecture. No application feature implementation, database migration, deployment configuration, live provider calls or paid usage without separately approved scope. Documentary research is not a live qualification test.
 - Do not begin the next task until the founder approves the preceding deliverables and authorizes the next task.
-- Separate the proposed personal continuity slice (manual handoff permitted when clearly labelled) from the original automatic multi-provider proof; do not claim the former satisfies the latter.
+- Separate the approved personal continuity slice (manual handoff permitted when clearly labelled) from the original automatic multi-provider proof; do not claim the former satisfies the latter.
 - Sensitive actions (including production, merge, deployment, destructive changes, permissions, billing, external publication or data egress outside approved scope) require action-specific founder approval. Enforce least privilege and fail closed on unknown permission.
 - If a request falls outside the approved phase, explain the conflict and request approval.
 
