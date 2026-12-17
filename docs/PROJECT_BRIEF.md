@@ -5,7 +5,7 @@
 | Document ID | DOC-BRIEF |
 | Version | 0.2-revival |
 | Last updated | 2026-12-17 |
-| Status | R0.1 approved on 2026-12-17. R0.2–R0.4 research approved. R0.5 in review. |
+| Status | R0.1 approved on 2026-12-17. R0.2–R0.4 research approved. R0.5 approved. R0.6 in review. |
 | Sources | PRODUCT_REQUIREMENTS.md (requirements); PROJECT_STATE.md (authorization and status) |
 
 ## 1. Vision
@@ -37,15 +37,15 @@ Example: an interrupted task in a non-production repository. Collective assemble
 ## 5. Approved delivery sequence
 
 1. Personal continuity slice: project inventory, objective and evidence, durable status and handoff, verified resolution, safety policy. This does not establish automated multi-provider execution.
-2. Original autonomous proof: at least two independent AI providers and four distinct agent instances, automated context transfer, separate verification, bounded recovery and transparent cost. Original AC-001–AC-009 retained pending R0.5 review.
+2. Original autonomous proof: at least two independent AI providers and four distinct agent instances, automated context transfer, separate verification, bounded recovery and transparent cost. Original AC-001–AC-009 retained in the approved R0.5 mapping.
 3. Expansion: qualified external agents, native workforce, scoped hybrid execution, deeper memory and collaboration, team and commercial capabilities.
 
 No stack or provider is selected. No application code exists in the inspected baseline. Market differentiation, access to existing accounts, operating cost and automatic execution are hypotheses to validate. The historical zero-cost investigation remains documentary evidence, not proof of current capabilities.
 
 ## 6. Differentiation hypothesis
 
-The initial product is not meant to be another multi-model chat interface, generic project board or single coding agent. It aims to preserve evidence and authority across projects and independent intelligence tools, recover safely from interruption, and verify outcomes rather than display generated responses as completed work. Competitiveness and demand must be tested in R0.3.
+The initial product is not meant to be another multi-model chat interface, generic project board or single coding agent. It aims to preserve evidence and authority across projects and independent intelligence tools, recover safely from interruption, and verify outcomes rather than display generated responses as completed work. R0.3 documented competitive overlap. Demand and quality gains remain unverified.
 
 ## 7. Current phase
 
-The founder approved the research through R0.4. [R0.5](R0.5_MVP_DEFINITION.md) proposes a local, offline continuity pilot with read-only project access, portable Markdown and an optional MCP comparison. The separate automated proof remains outstanding. No provider or architecture has been selected.
+The founder approved the [personal MVP](R0.5_MVP_DEFINITION.md). The [architecture proposal](architecture/R0.6_ARCHITECTURE.md) carries project-specific design, behavior and system constraints through handoffs. Evaluate fewer regressions and less rework alongside handoff speed. The autonomous proof is separate. No provider or stack has been qualified.
