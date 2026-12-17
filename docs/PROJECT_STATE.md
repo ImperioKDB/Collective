@@ -5,9 +5,9 @@
 | Document ID | DOC-STATE |
 | Last updated | 2026-12-17 |
 | Phase | Revival R0 — Foundation |
-| Current task | R0.3 — Competition and differentiation |
+| Current task | R0.4 — Technical and financial feasibility |
 | Status | Deliverables prepared; awaiting founder review |
-| Review branch | docs/r0-3-competition |
+| Review branch | docs/r0-4-technical-financial-feasibility |
 | Historical baseline | 42eef11f2ad238d4a51acdeb9eb7789dc5638c84 (main as inspected) |
 
 Update this file after every task. A task completes only after deliverables, actual validation and founder approval. This review branch does not change main or authorize implementation.
@@ -65,11 +65,11 @@ Official guidance supports examining a local Codex workflow, optional ChatGPT pl
 | R0.1 | Revised requirements, scope and project baseline | Approved 2026-12-17 |
 | R0.2 | Dated official integration/access matrix; entitlement, auth, supported operations, restrictions, cost, evidence classification and bounded qualification plan | Documentary research in review |
 | R0.3 | Market/competition and differentiation assessment | Documentary research in review. Interviews and testing pending |
-| R0.4 | Technical, security, hybrid and cost feasibility; risk/test plan | Not started / not authorized |
+| R0.4 | Technical, security, hybrid and cost feasibility; risk/test plan | In review. No live tests or expenditure |
 | R0.5 | MVP scope, reference case, requirement traceability/reconciliation and acceptance gates | Not started / not authorized |
 | R0.6 | Reviewed architecture and ADRs, implementation roadmap | Not started / not authorized |
 
-The founder authorized proceeding to R0.3 documentary research. R0.2 integration findings are carried forward for comparison. R0.4 technical and cost feasibility is the recommended next step after review. No live testing or expenditure was authorized.
+R0.4 documentary feasibility and cost modeling were authorized. The proposed first pilot uses local Git evidence, transactional checkpoints, Markdown and read-only MCP with zero additional service fees. No new budget or stack was approved. The recommended next phase is R0.5 MVP definition after founder review.
 
 ## 6. Document index
 
@@ -77,11 +77,12 @@ The founder authorized proceeding to R0.3 documentary research. R0.2 integration
 |---|---|---|
 | DOC-CLAUDE | CLAUDE.md | R0.1 approved · engineering instructions |
 | DOC-BRIEF | docs/PROJECT_BRIEF.md | R0.1 approved · product overview |
-| DOC-STATE | docs/PROJECT_STATE.md | R0.3 review · status and decisions |
+| DOC-STATE | docs/PROJECT_STATE.md | R0.4 review · status and decisions |
 | DOC-PRS | docs/PRODUCT_REQUIREMENTS.md | R0.1 approved · new requirements and verbatim historical appendix |
 | DOC-P0.2.1-FEASIBILITY | docs/architecture/P0.2.1_ZERO_COST_STACK_FEASIBILITY.md | Historical report; unchanged |
 | DOC-R0.2 | docs/architecture/R0.2_INTELLIGENCE_INTEGRATION.md | Research in review |
 | DOC-R0.3 | docs/R0.3_COMPETITION.md | Competition and MCP workflow in review |
+| DOC-R0.4 | docs/architecture/R0.4_TECHNICAL_FINANCIAL_FEASIBILITY.md | Feasibility, cost scenarios and test plan in review |
 
 ## 7. Change log
 
@@ -90,3 +91,4 @@ The founder authorized proceeding to R0.3 documentary research. R0.2 integration
 - 2026-12-17: Revival decisions approved; R0.1 review branch created from 42eef11f2ad238d4a51acdeb9eb7789dc5638c84; revised requirements drafted for founder review. Budget now pending research; no paid expenditure authorized.
 - 2026-12-17: Founder approved the revised R0.1 requirements and incremental delivery strategy at 206d772. R0.2 was authorized with zero spending. Published documentary research on docs/r0-2-intelligence-integration for review.
 - 2026-12-17: R0.3 compares seven alternatives and proposes a read-only MCP versus Markdown test. Market demand and operational feasibility remain unverified.
+- 2026-12-17: R0.4 evaluated local and hybrid options, six synthetic decisions and three cost scenarios. Hosted providers remain unqualified. No implementation or billing changes.
