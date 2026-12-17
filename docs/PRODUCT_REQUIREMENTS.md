@@ -5,14 +5,14 @@
 | Document ID | DOC-PRS |
 | Version | 0.2-revival |
 | Phase | R0.1 — Product redefinition |
-| Status | Founder approved the revised requirements and incremental delivery strategy on 2026-12-17. [R0.5 scope and reconciliation](R0.5_MVP_DEFINITION.md) are in review. |
+| Status | Founder approved the revised requirements and incremental delivery strategy on 2026-12-17. [R0.5 scope and reconciliation](R0.5_MVP_DEFINITION.md) are approved. |
 | Date | 2026-12-17 |
 | Authority | Approved product direction; project status and authorization in PROJECT_STATE.md |
 | Historical baseline | P0.1 at commit 42eef11f2ad238d4a51acdeb9eb7789dc5638c84; verbatim archive below |
 
-**Approval record.** The founder approved the R0.1 baseline at 206d772 and authorized no-cost R0.2 documentary research. Recommendation labels below preserve the proposal as reviewed. The delivery sequence and requirements are approved for planning. Provisional thresholds, final MVP scope, providers and expenditure remain open. The historical appendix is unchanged.
+**Approval record.** The founder approved the R0.1 baseline at 206d772 and authorized no-cost R0.2 documentary research. Recommendation labels below preserve the proposal as reviewed. The delivery sequence and requirements are approved for planning. See the later R0.5 approval for scope and budget. Provider qualification remains open. The historical appendix is unchanged.
 
-**R0.5 update.** The founder approved R0.2–R0.4 and the initial development ceiling. The linked MVP draft proposes the delivery stage of each requirement. Earlier planning references below reflect the R0.1 baseline. Current phase and approvals are tracked in [Project State](PROJECT_STATE.md).
+**R0.5 update.** The founder approved R0.2–R0.4 and the initial development ceiling. The founder approved the linked MVP and its stage mapping. [R0.6](architecture/R0.6_ARCHITECTURE.md) proposes how to preserve quality criteria and evidence through handoffs. Earlier planning references below reflect the R0.1 baseline. Current phase and approvals are tracked in [Project State](PROJECT_STATE.md).
 
 ## R1. Product and customer
 
