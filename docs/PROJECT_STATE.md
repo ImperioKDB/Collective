@@ -5,8 +5,8 @@
 | Document ID | DOC-STATE |
 | Last updated | 2026-12-17 |
 | Phase | Revival R0 — Foundation |
-| Current task | R0.6 — Architecture and engineering roadmap |
-| Status | Deliverables prepared; awaiting founder review |
+| Current task | P1.0 — Local foundation |
+| Status | R0.6 approved. P1.0 authorized |
 | Review branch | docs/r0-6-architecture-roadmap |
 | Historical baseline | 42eef11f2ad238d4a51acdeb9eb7789dc5638c84 (main as inspected) |
 
@@ -69,9 +69,9 @@ Official guidance supports examining a local Codex workflow, optional ChatGPT pl
 | R0.3 | Market/competition and differentiation assessment | Approved. Interviews and testing pending |
 | R0.4 | Technical, security, hybrid and cost feasibility; risk/test plan | Approved. No live tests or expenditure |
 | R0.5 | MVP scope, reference case, requirement traceability/reconciliation and acceptance gates | Approved |
-| R0.6 | Proposed architecture, decisions, quality standards and roadmap | In review |
+| R0.6 | Architecture, decisions, quality standards and roadmap | Approved by founder at 04f10cf |
 
-**Current decision** — The founder approved the R0.5 scope and carrying engineering quality requirements across agents. Review [R0.6](architecture/R0.6_ARCHITECTURE.md) and the [roadmap](../task.md). P1.0 is the proposed first implementation milestone. The stack remains proposed. No live integrations, production changes or spending authorized.
+**Current decision** — Founder approved the [R0.6 architecture](architecture/R0.6_ARCHITECTURE.md), foundation consolidation and P1.0 on a separate branch. ADR-001 through ADR-006 are accepted for implementation subject to validation. No approval for live inference, paid services or production access.
 
 ## 6. Document index
 
@@ -79,14 +79,14 @@ Official guidance supports examining a local Codex workflow, optional ChatGPT pl
 |---|---|---|
 | DOC-CLAUDE | CLAUDE.md | R0.1 approved · engineering instructions |
 | DOC-BRIEF | docs/PROJECT_BRIEF.md | R0.1 approved · product overview |
-| DOC-STATE | docs/PROJECT_STATE.md | R0.6 review · status and decisions |
+| DOC-STATE | docs/PROJECT_STATE.md | P1.0 · status and decisions |
 | DOC-PRS | docs/PRODUCT_REQUIREMENTS.md | R0.1 approved · new requirements and verbatim historical appendix |
 | DOC-P0.2.1-FEASIBILITY | docs/architecture/P0.2.1_ZERO_COST_STACK_FEASIBILITY.md | Historical report; unchanged |
 | DOC-R0.2 | docs/architecture/R0.2_INTELLIGENCE_INTEGRATION.md | Research approved |
 | DOC-R0.3 | docs/R0.3_COMPETITION.md | Research approved |
 | DOC-R0.4 | docs/architecture/R0.4_TECHNICAL_FINANCIAL_FEASIBILITY.md | Research approved |
 | DOC-R0.5 | docs/R0.5_MVP_DEFINITION.md | Approved MVP and mapping |
-| DOC-R0.6 | docs/architecture/R0.6_ARCHITECTURE.md | Proposed ADR-001 to ADR-006 |
+| DOC-R0.6 | docs/architecture/R0.6_ARCHITECTURE.md | Accepted ADR-001 to ADR-006 |
 | DOC-PLAN | task.md | Delivery and evidence plan |
 | DOC-AGENTS | AGENTS.md | Contributor workflow |
 | DOC-DESIGN | DESIGN_STANDARD.md | Collective-specific design rules |
@@ -104,3 +104,5 @@ Official guidance supports examining a local Codex workflow, optional ChatGPT pl
 - 2026-12-17: Founder approved R0.2–R0.4 at aa9c9cc and ₦0 additional development service charges. R0.5 drafted with 30 revival and 142 historical requirements mapped. No pilot results claimed.
 
 - 2026-12-17: R0.5 approved. R0.6 prepared for review. Recounted 43 + 18 = 61 personal requirements, 33 + 9 = 42 autonomous requirements and 66 + 3 = 69 expansion requirements. No requirement moved. Quality profiles and an independent regression comparison are proposed. No application changes.
+
+- 2026-12-17: Founder approved R0.6 and authorized merging the foundation through a reviewed PR and beginning P1.0. Earlier proposal labels reflect the original decision record.
