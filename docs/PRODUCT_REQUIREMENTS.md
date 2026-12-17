@@ -3,12 +3,14 @@
 | Field | Value |
 |---|---|
 | Document ID | DOC-PRS |
-| Version | 0.2-revival (draft) |
+| Version | 0.2-revival |
 | Phase | R0.1 — Product redefinition |
-| Status | In review; five revival decisions approved, proposed requirements and sequencing awaiting founder approval |
+| Status | Founder approved the revised requirements and incremental delivery strategy on 2026-12-17. R0.5 will settle final MVP scope and legacy reconciliation. |
 | Date | 2026-12-17 |
-| Authority | Current proposed product scope; project status and authorization in PROJECT_STATE.md |
+| Authority | Approved product direction; project status and authorization in PROJECT_STATE.md |
 | Historical baseline | P0.1 at commit 42eef11f2ad238d4a51acdeb9eb7789dc5638c84; verbatim archive below |
+
+**Approval record.** The founder approved the R0.1 baseline at 206d772 and authorized no-cost R0.2 documentary research. Recommendation labels below preserve the proposal as reviewed. The delivery sequence and requirements are approved for planning. Provisional thresholds, final MVP scope, providers and expenditure remain open. The historical appendix is unchanged.
 
 ## R1. Product and customer
 
@@ -127,7 +129,7 @@ For autonomous proof, retain original AC-001–AC-009 and MVP-EVAL-001..003 unti
 
 R0.1 product redefinition (this draft) → R0.2 sanctioned account/model integration research → R0.3 market/competition revalidation → R0.4 technical and cost feasibility → R0.5 MVP definition and legacy reconciliation → R0.6 architecture decisions. Each transition requires founder approval. Foundation work is documentary unless a bounded test is separately authorized; no application implementation, deployment, paid usage or production mutation is authorized.
 
-Before commencing R0.2, founder reviews the requirements and proposed personal-first delivery sequence. R0.2 must produce an evidence-dated integration matrix and identify safe test plans, not claim an account or model is connected. Budget remains unresolved until feasibility research. Technical implementation begins only after scope, architecture and spending have received separate approvals.
+The founder approved this sequence and authorized R0.2 on 2026-12-17. R0.2 must produce an evidence-dated integration matrix and identify safe test plans, not claim an account or model is connected. Budget remains unresolved until feasibility research. Technical implementation begins only after scope, architecture and spending have received separate approvals.
 
 ---
 
