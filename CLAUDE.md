@@ -1,6 +1,6 @@
 # CLAUDE.md - Permanent Engineering Instructions for Collective
 
-Read this file at the start of every engineering-agent session in this repository, including Claude, Codex and other authorized workers. It is authoritative subject to explicit founder approvals recorded in PROJECT_STATE.md. The founder approved the R0.1 requirements and incremental delivery strategy on 2026-12-17. Integration recommendations, final MVP scope, budget and architecture still require review.
+Read this file at the start of every engineering-agent session in this repository, including Claude, Codex and other authorized workers. It is authoritative subject to explicit founder approvals recorded in PROJECT_STATE.md. The founder approved the R0.1 requirements and incremental delivery strategy on 2026-12-17. The founder approved the R0.2–R0.4 research and the initial development cap. Final MVP scope and architecture still require review.
 
 ## 1. Identity and direction
 
@@ -19,7 +19,7 @@ Established product decisions (founder-confirmed):
 - Persistent projects, shared context, permission-aware memory.
 - Independent verification and permission-controlled autonomy.
 
-Revival decisions confirmed 2026-12-17: initial customers are developers and founders managing multiple AI-assisted projects; integrate authorized existing agent accounts and model APIs through supported documented surfaces only; hybrid execution; default autonomy within permissions with explicit approval for sensitive actions; initial budget to be determined after feasibility research. The long-term workforce vision remains; the approved initial focus is project continuity and outcome verification.
+Revival decisions confirmed 2026-12-17: initial customers are developers and founders managing multiple AI-assisted projects; integrate authorized existing agent accounts and model APIs through supported documented surfaces only; hybrid execution; default autonomy within permissions with explicit approval for sensitive actions; initial budget subsequently set at ₦0 in additional service charges. The long-term workforce vision remains; the approved initial focus is project continuity and outcome verification.
 
 Historical technology choices are **candidates**, not selected, until the revival research and an approved ADR validate them: Next.js + TypeScript, Python + FastAPI + Pydantic, LangGraph, Supabase (PostgreSQL and Auth), PostgreSQL-backed queue or Supabase Queues, MCP, A2A, Vercel, low-cost Python hosting.
 
@@ -58,7 +58,7 @@ Use these labels in documents:
 ## 4. Development constraints
 
 - Local development is now possible; do not assume Android-only development. Preserve reproducible cloud/CI workflows and portable handoff for device or agent changes.
-- Initial development budget is undecided pending feasibility research. No paid services, API usage, billing activation or purchases are authorized. Record costs and separate permanent free access, existing subscription entitlements, user-paid BYOK, temporary credits, paid and unknown access.
+- Initial development budget is ₦0 in additional service charges following R0.4 approval. No paid services, API usage, billing activation or purchases are authorized. Record costs and separate permanent free access, existing subscription entitlements, user-paid BYOK, temporary credits, paid and unknown access.
 - Never assume a consumer subscription grants programmatic access. Verify official supported authentication, integration surfaces, entitlements, scopes, regional availability, terms and cost before using an account. No credential, browser-session or account-limit circumvention.
 - Prefer practical low-cost infrastructure without locking architecture to a temporary free-tier constraint. Handle quota expiry by pausing safely, reporting, preserving progress and resuming only within authorized limits.
 
