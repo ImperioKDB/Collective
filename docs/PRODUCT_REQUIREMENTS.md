@@ -5,12 +5,14 @@
 | Document ID | DOC-PRS |
 | Version | 0.2-revival |
 | Phase | R0.1 — Product redefinition |
-| Status | Founder approved the revised requirements and incremental delivery strategy on 2026-12-17. R0.5 will settle final MVP scope and legacy reconciliation. |
+| Status | Founder approved the revised requirements and incremental delivery strategy on 2026-12-17. [R0.5 scope and reconciliation](R0.5_MVP_DEFINITION.md) are in review. |
 | Date | 2026-12-17 |
 | Authority | Approved product direction; project status and authorization in PROJECT_STATE.md |
 | Historical baseline | P0.1 at commit 42eef11f2ad238d4a51acdeb9eb7789dc5638c84; verbatim archive below |
 
 **Approval record.** The founder approved the R0.1 baseline at 206d772 and authorized no-cost R0.2 documentary research. Recommendation labels below preserve the proposal as reviewed. The delivery sequence and requirements are approved for planning. Provisional thresholds, final MVP scope, providers and expenditure remain open. The historical appendix is unchanged.
+
+**R0.5 update.** The founder approved R0.2–R0.4 and the initial development ceiling. The linked MVP draft proposes the delivery stage of each requirement. Earlier planning references below reflect the R0.1 baseline. Current phase and approvals are tracked in [Project State](PROJECT_STATE.md).
 
 ## R1. Product and customer
 
@@ -30,7 +32,7 @@ Initial user: a developer/founder with multiple repositories and AI tools. First
 | RD-002 Intelligence | Existing authorized agent accounts and model APIs. Only sanctioned, documented integration surfaces; entitlement and eligibility must be verified. An existing subscription is not automatically an API entitlement. |
 | RD-003 Execution | Hybrid cloud and local execution; placement selected by task policy and verified capabilities. Exact sequencing undecided. |
 | RD-004 Autonomy | Autonomous within permissions; sensitive actions require explicit approval. Policy violation or unknown permission fails closed. |
-| RD-005 Budget | Determine initial development budget after feasibility research. Supersedes historical mandatory ₦0 ceiling; no paid usage, subscription, billing activation or credits have been authorized by this decision. |
+| RD-005 Budget | After R0.4 the founder approved ₦0 additional service charges for initial development. No paid usage or billing activation. Later budgets remain open. |
 
 These decisions refine the approved P0.1 direction. The prior Android-only development assumption is no longer a binding restriction: support local development and retain cloud-based continuity. The historical requirement for two independent AI providers and four agent instances remains a full autonomous-proof gate unless explicitly revised at R0.5. No prior requirement is silently retired or reprioritized. The archive's historical ₦0 and device assumptions are superseded in the current draft; their old requirement IDs remain traceable. All other legacy requirements, exclusions and provisional targets remain subject to explicit reconciliation at R0.5.
 
