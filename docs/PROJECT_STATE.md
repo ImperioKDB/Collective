@@ -6,8 +6,8 @@
 | Last updated | 2026-12-17 |
 | Phase | Revival R0 — Foundation |
 | Current task | P1.0 — Local foundation |
-| Status | R0.6 approved. P1.0 authorized |
-| Review branch | docs/r0-6-architecture-roadmap |
+| Status | P1.0 implemented on review branch. Windows qualification pending |
+| Review branch | feat/p1-0-local-foundation |
 | Historical baseline | 42eef11f2ad238d4a51acdeb9eb7789dc5638c84 (main as inspected) |
 
 Update this file after every task. A task completes only after deliverables, actual validation and founder approval. This review branch does not change main or authorize implementation.
@@ -106,3 +106,5 @@ Official guidance supports examining a local Codex workflow, optional ChatGPT pl
 - 2026-12-17: R0.5 approved. R0.6 prepared for review. Recounted 43 + 18 = 61 personal requirements, 33 + 9 = 42 autonomous requirements and 66 + 3 = 69 expansion requirements. No requirement moved. Quality profiles and an independent regression comparison are proposed. No application changes.
 
 - 2026-12-17: Founder approved R0.6 and authorized merging the foundation through a reviewed PR and beginning P1.0. Earlier proposal labels reflect the original decision record.
+
+- 2026-12-17: PR #1 merged as 10f5f18. P1.0 on feat/p1-0-local-foundation adds local diagnostics and synthetic probes. Linux verification passed. Windows, manual accessibility and personal pilot measurement remain open. See [task.md](../task.md) and [startup instructions](../README.md). No provider, deployment or real project access.
