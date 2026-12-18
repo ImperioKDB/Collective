@@ -1,7 +1,30 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { start } from '../src/server.ts'
+import { workspaceEnvironment } from '../src/portfolio/bridge.ts'
+import { WorkspaceSetupError } from '../src/portfolio/service.ts'
 import { actionSchema, type Workspace, type ProjectId } from '../src/portfolio/contracts.ts'
+
+test('P1.3 worker environment normalizes Windows key casing and excludes unrelated settings', () => {
+  const windows = workspaceEnvironment({
+    Path:'C:\\Synthetic\\Git', SYSTEMROOT:'C:\\Windows', Temp:'C:\\Synthetic\\Temp',
+    tmp:'C:\\Synthetic\\Tmp', GIT_CONFIG_GLOBAL:'outside-fixture', SECRET:'synthetic-secret',
+  }, 'win32')
+  assert.deepEqual(windows, {
+    PATH:'C:\\Synthetic\\Git', SystemRoot:'C:\\Windows', TEMP:'C:\\Synthetic\\Temp', TMP:'C:\\Synthetic\\Tmp',
+  })
+  assert.deepEqual(workspaceEnvironment({ PATH:'/synthetic/bin', TMPDIR:'/synthetic/tmp', Path:'ignored', SECRET:'ignored' }, 'linux'),
+    { PATH:'/synthetic/bin', TMPDIR:'/synthetic/tmp' })
+  assert.deepEqual(workspaceEnvironment({ Path:'fallback', PATH:'canonical' }, 'win32'), { PATH:'canonical' })
+})
+
+test('P1.3 startup diagnostics expose only fixed stages and allowlisted codes', () => {
+  const known = new WorkspaceSetupError('fixture-create', { code:'ENOENT', message:'private synthetic path' })
+  const other = new WorkspaceSetupError('memory-seed', { code:'synthetic-secret', message:'private synthetic output' })
+  assert.equal(known.detail, 'fixture-create: ENOENT')
+  assert.equal(other.detail, 'memory-seed')
+  assert.equal(new WorkspaceSetupError('local-resources').detail, 'local-resources')
+})
 
 test('P1.3 strict workspace actions reject external inputs and unconfirmed decisions', () => {
   const base = { project:'dashboard', expected:4 }
@@ -35,8 +58,8 @@ test('P1.3 authenticated fixture workspace preserves scope, task gates, history 
   assert.equal((await post('/portfolio/action',{...auth,origin:'https://invalid.example'},{kind:'refresh'})).status,403)
   assert.equal((await post('/portfolio',auth,{unexpected:true})).status,403)
   const open=await post('/portfolio',auth)
-  assert.equal(open.status,200)
   const initial=await open.json()
+  assert.equal(open.status,200,JSON.stringify(initial))
   assert.equal(initial.ok,true,JSON.stringify(initial))
   let view=initial.view as Workspace
   assert.equal(view.scope,'disposable-fixtures')
