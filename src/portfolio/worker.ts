@@ -1,5 +1,5 @@
 import { parentPort } from 'node:worker_threads'
-import { PortfolioService } from './service.ts'
+import { PortfolioService, WorkspaceSetupError } from './service.ts'
 import type { Reply } from './contracts.ts'
 
 const port = parentPort
@@ -21,8 +21,9 @@ port.on('message', (message: { kind: 'view' | 'action' | 'close'; action?: unkno
       result = message.kind === 'view'
         ? { ok: true, view: service.view(), notice: '' }
         : await service.execute(message.action)
-    } catch {
-      result = { ok: false, status: 500, message: 'Disposable workspace unavailable. Restart the local session.' }
+    } catch (e) {
+      const stage = e instanceof WorkspaceSetupError ? e.detail : 'workspace-request'
+      result = { ok: false, status: 500, message: 'Disposable workspace unavailable (' + stage + '). Restart the local session.' }
     }
     port.postMessage(result)
   }).catch(() => {
