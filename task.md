@@ -1,3 +1,19 @@
+# P1.1 continuation tracker · 18 December 2026
+
+[Read the handoff guide](docs/P1.1_HANDOFF.md) before resuming. This branch stores a snapshot only. Carry actual evidence into the working branch. No calendar deadline was set, so due points are milestone-based.
+
+| Task | Due | Evidence / status |
+|---|---|---|
+| Confirm current source | Before edits | PR #3 head 84fcba1 checked at handoff. Recheck local SHA, remote changes and dirty files. |
+| Restore isolated Node 24 | Next Windows session | Pending confirmation after restart. Keep the system Node installation intact. |
+| Build and verify memory | Before closing P1.1 | Linux passed. Windows 23 tests and two-project restore pending. |
+| Verify diagnostics in Edge | Before closing P1.1 | Linux Chromium passed. Windows browser results pending. |
+| Investigate failures and record evidence | Before marking ready | Update project state and test evidence, document limitations. |
+| Review stacked PRs | Before any merge | #2 ready, #3 draft. No merge authorized. |
+| P1.2 repository inspection | After P1.1 verification and scope confirmation | Start with synthetic fixtures. No personal repositories. |
+
+---
+
 # Collective delivery plan
 
 17 December 2026 · R0.5 approved · [R0.6 decisions](docs/architecture/R0.6_ARCHITECTURE.md) approved

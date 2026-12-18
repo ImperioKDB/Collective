@@ -91,6 +91,7 @@ Official guidance supports examining a local Codex workflow, optional ChatGPT pl
 | DOC-AGENTS | AGENTS.md | Contributor workflow |
 | DOC-DESIGN | DESIGN_STANDARD.md | Collective-specific design rules |
 | DOC-CHECK | PES_CHECKLIST.md | Collective release evidence template |
+| DOC-HANDOFF | docs/P1.1_HANDOFF.md | Session continuity only, no scope change |
 
 ## 7. Change log
 
@@ -110,3 +111,5 @@ Official guidance supports examining a local Codex workflow, optional ChatGPT pl
 - 2026-12-17: PR #1 merged as 10f5f18. P1.0 on feat/p1-0-local-foundation adds local diagnostics and synthetic probes. Linux verification passed. Windows, manual accessibility and personal pilot measurement remain open. See [task.md](../task.md) and [startup instructions](../README.md). No provider, deployment or real project access.
 
 - 2026-12-18: PR #2 marked ready following the reported Windows pass. P1.1 builds on d5b1d7a. SQLite project history and recovery, task ownership and criterion review are implemented as an internal module. All 23 Linux tests passed. No new dependencies or charges.
+
+- 2026-12-18: Added [handoff instructions](P1.1_HANDOFF.md) and tracker on a separate documentation branch. Resume on the PR #3 working branch. P1.1 Windows qualification remains pending.
