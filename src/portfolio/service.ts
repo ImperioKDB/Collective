@@ -117,8 +117,8 @@ export class PortfolioService {
         const acceptedTask = a.type === 'decide' && a.decision === 'accept'
           ? h.data.objectives.find(o => o.id === a.objective)?.tasks.find(t => t.id === a.task) : undefined
         return { version: h.version, at: h.at, label, task, reason, source: h.data.source,
-          accepted: acceptedTask?.criteria.map(c => ({ criterion: c.description,
-            verdict: verdict(acceptedTask, c.id), evidence: acceptedTask.evidence.filter(e => e.criterion === c.id) })) }
+          accepted: acceptedTask ? acceptedTask.criteria.map(c => ({ criterion: c.description,
+            verdict: verdict(acceptedTask, c.id), evidence: acceptedTask.evidence.filter(e => e.criterion === c.id) })) : undefined }
       }).reverse()
       const revoked = this.#revoked.has(id)
       return { id, name: data.name, priority: data.priority, version: row.version, at: row.at,
