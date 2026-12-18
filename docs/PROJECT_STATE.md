@@ -6,7 +6,7 @@
 | Last updated | 2026-12-18 |
 | Phase | Phase 1 — Personal continuity |
 | Current task | P1.3 — Portfolio and Recovery UI (disposable fixtures) |
-| Status | P1.2 accepted; P1.3 candidate implemented, Windows and visual qualification pending |
+| Status | P1.2 accepted; P1.3 initial Windows qualification failed (37/38), repair candidate awaiting requalification and visual review |
 | Review branch | feat/p1-3-portfolio-recovery-ui |
 | Historical baseline | 42eef11f2ad238d4a51acdeb9eb7789dc5638c84 (main as inspected) |
 
@@ -122,3 +122,5 @@ Official guidance supports examining a local Codex workflow, optional ChatGPT pl
 - 2026-12-18: Founder explicitly approved P1.2 and authorized P1.3 implementation and qualification under the Premium Engineering Standard, using disposable fixtures and ₦0 additional service spend. No merges, deployments or private repository access. Preserve the tested P1.2 implementation; P1.3 proceeds on feat/p1-3-portfolio-recovery-ui.
 
 - 2026-12-18: P1.3 candidate implemented on the stacked branch `feat/p1-3-portfolio-recovery-ui` (application/test candidate `da22bce2409bf5ebb3ae05a6ad38a176306e93b4`). The local portfolio connects the existing store and fixture collector through a bounded worker and authenticated loopback routes; priority, new objectives, ordered dependencies, criteria, recovery, approval, reported claims, synthetic check evidence and historical decisions are exposed. Diagnostics retained. No real repository admission, external execution, new dependencies, spending or merges. Windows runtime and manual visual qualification NOT RUN by assistant; expected Node suite 38 tests. See [P1.3 qualification plan](../task.md#p13-implementation-and-qualification--18-december-2026). Next action is exact-head Windows verification and local visual/keyboard review. No P1.3 acceptance or P1.4 implementation authorized by this candidate.
+
+- 2026-12-18: Founder-supplied Windows qualification at `2b9a5fd0b34aa4989fbbde4777c24df94d961471`: Node 24.24.0, npm 10.9.3, Git 2.56.1.windows.2, TypeScript/Vite build passed, 37/38 tests passed; initial authenticated portfolio request failed with HTTP 500 at test/portfolio.test.ts:38. All previous 36 tests and strict input validation passed. Memory demo, browser and manual visual qualification not reached. Reviewed terminal evidence, not independently rerun. Repair candidate `f3000825c560f9604556474ffab45a0ac972e68f` normalizes a minimal Windows worker environment and adds sanitized startup-stage diagnostics and two regression tests (40 expected). Windows worker environment casing is a plausible cause, not a confirmed root cause. See [failure and repair record](../task.md#p13-initial-windows-failure-and-repair--18-december-2026). Next action: exact-head build and focused portfolio tests, then full suite, memory, browser and visual review if passing. P1.3 not accepted; no merges, deployment, private repository access or additional service spend.
