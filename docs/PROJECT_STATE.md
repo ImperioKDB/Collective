@@ -5,9 +5,9 @@
 | Document ID | DOC-STATE |
 | Last updated | 2026-12-18 |
 | Phase | Phase 1 — Personal continuity |
-| Current task | P1.1 — Project memory |
-| Status | P1.1 accepted by founder; P1.2 authorized on a separate stacked branch |
-| Review branch | feat/p1-1-project-memory |
+| Current task | P1.2 — Repository Intelligence (disposable fixtures) |
+| Status | P1.1 accepted; P1.2 candidate implemented, runtime qualification pending |
+| Review branch | feat/p1-2-repository-intelligence |
 | Historical baseline | 42eef11f2ad238d4a51acdeb9eb7789dc5638c84 (main as inspected) |
 
 Update this file after every task. A task completes only after deliverables, actual validation and founder approval. This review branch does not change main or authorize implementation.
@@ -79,7 +79,7 @@ Official guidance supports examining a local Codex workflow, optional ChatGPT pl
 |---|---|---|
 | DOC-CLAUDE | CLAUDE.md | R0.1 approved · engineering instructions |
 | DOC-BRIEF | docs/PROJECT_BRIEF.md | R0.1 approved · product overview |
-| DOC-STATE | docs/PROJECT_STATE.md | P1.1 · status and decisions |
+| DOC-STATE | docs/PROJECT_STATE.md | P1.2 · status and decisions |
 | DOC-PRS | docs/PRODUCT_REQUIREMENTS.md | R0.1 approved · new requirements and verbatim historical appendix |
 | DOC-P0.2.1-FEASIBILITY | docs/architecture/P0.2.1_ZERO_COST_STACK_FEASIBILITY.md | Historical report; unchanged |
 | DOC-R0.2 | docs/architecture/R0.2_INTELLIGENCE_INTEGRATION.md | Research approved |
@@ -114,3 +114,5 @@ Official guidance supports examining a local Codex workflow, optional ChatGPT pl
 - 2026-12-18: Founder supplied Windows qualification terminal output from the 09:27:55 WAT session. Exact implementation revision 84fcba158149099a5142d1c9049390522e566da9 confirmed; Node 24.24.0, npm 10.9.3, PowerShell 7.7.0, Git 2.56.1.windows.2; 23/23 tests, two-project memory demo and all three browser widths passed. Restore gap empty; no automated accessibility violations or external page requests reported; final worktree clean. Evidence is founder-reported, reviewed but not independently rerun. See [Windows qualification record](../task.md#p11-windows-qualification--18-december-2026). P1.1 in review pending founder acceptance. P1.2 remains planned under ADR-003, synthetic fixtures only, pending scope authorization. PRs remain unmerged; no new service charges or implementation changes.
 
 - 2026-12-18: Founder explicitly approved P1.1 and authorized P1.2 Repository Intelligence implementation and qualification within ADR-003 and ₦0 additional service charges, disposable fixtures only. No merges, deployments or private repository access. Retain P1.1's qualified implementation and stacked PRs; P1.2 proceeds on feat/p1-2-repository-intelligence. Prior pending-acceptance entries describe the historical qualification state.
+
+- 2026-12-18: P1.2 candidate implementation on the separate stacked branch `feat/p1-2-repository-intelligence` (code and tests at `e3d5628a37bf8e02b5429b2aeeb7c1f94045593a`). Added only the internally generated fixture collector and 13 acceptance tests. P1.1 source, UI, dependency pins and lockfile unchanged. Static GitHub comparison completed; build and runtime tests NOT RUN (pinned Node 24 Windows environment unavailable in assistant container). See [P1.2 qualification record](../task.md#p12-implementation-and-qualification--18-december-2026). Next action is exact-head Windows qualification; no real repository admission, P1.2 acceptance, PR merge, deployment or new service expenditure authorized or performed. The collector is a fixture harness, not a generalized repository sandbox.
