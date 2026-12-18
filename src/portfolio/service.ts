@@ -107,6 +107,7 @@ export class PortfolioService {
     const projects = ids.map((id): ProjectView => {
       const row = this.#store.read(id)!
       const data = row.data
+      const revoked = this.#revoked.has(id)
       const history = this.#store.history(id)
       const captures = history.filter(r => r.event.action.type === 'capture')
       const last = captures.at(-1)
@@ -117,7 +118,9 @@ export class PortfolioService {
           const submission = history.find(r => r.event.action.type === 'submit' && r.event.action.resultId === t.resultId)?.event.action
           return {
             id: t.id, title: t.title, needs: t.needs, approval: t.approval, approved: !!t.approved,
-            state, reason, owner: t.owner, uncertain: t.uncertain, resultId: t.resultId, decision: t.decision,
+            state: revoked ? 'blocked' : state,
+            reason: revoked ? 'Fixture access revoked; no further task actions permitted.' : reason,
+            owner: t.owner, uncertain: t.uncertain, resultId: t.resultId, decision: t.decision,
             summary: submission?.type === 'submit' ? submission.summary : undefined,
             criteria: t.criteria.map(c => ({ id: c.id, description: c.description, verdict: verdict(t, c.id),
               evidence: t.evidence.filter(e => e.criterion === c.id) })),
@@ -144,7 +147,6 @@ export class PortfolioService {
           accepted: acceptedTask ? acceptedTask.criteria.map(c => ({ criterion: c.description,
             verdict: verdict(acceptedTask, c.id), evidence: acceptedTask.evidence.filter(e => e.criterion === c.id) })) : undefined }
       }).reverse()
-      const revoked = this.#revoked.has(id)
       return { id, name: data.name, priority: data.priority, version: row.version, at: row.at,
         access: revoked ? 'revoked' : 'available', source: data.source, capturedAt: last?.at,
         objectives, history: events,
