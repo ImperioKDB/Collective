@@ -15,6 +15,19 @@ const sameSource = (a: ProjectView['source'], b: ProjectView['source']) =>
   a?.head === b?.head && a?.branch === b?.branch && a?.fingerprint === b?.fingerprint && a?.state === b?.state
 const sourceLabel = (state: string) => state === 'clean' ? 'Clean at capture' : state === 'dirty' ? 'Dirty at capture' : 'Source unknown'
 
+type SetupStage = 'local-resources' | 'fixture-create' | 'fixture-capture' | 'memory-seed' | 'memory-reopen'
+const setupCodes = new Set(['ENOENT', 'EACCES', 'EPERM', 'ETIMEDOUT', 'EIO', 'ENOSPC', 'EBUSY', 'ERR_SQLITE_ERROR', 'ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX'])
+// Only fixed stage labels and allowlisted error codes are shown to the authenticated
+// local UI. Never surface error messages, paths, command output or environment values.
+export class WorkspaceSetupError extends Error {
+  readonly detail: string
+  constructor(stage: SetupStage, cause?: unknown) {
+    super('Workspace setup failed')
+    const code = typeof cause === 'object' && cause !== null && 'code' in cause ? cause.code : undefined
+    this.detail = stage + (typeof code === 'string' && setupCodes.has(code) ? ': ' + code : '')
+  }
+}
+
 export class PortfolioService {
   #root = mkdtempSync(join(tmpdir(), 'collective-portfolio-'))
   #path = join(this.#root, 'memory.sqlite')
@@ -25,9 +38,14 @@ export class PortfolioService {
   #busy = false
 
   static async create() {
-    const service = new PortfolioService()
+    let service: PortfolioService
+    try { service = new PortfolioService() }
+    catch (e) { throw new WorkspaceSetupError('local-resources', e) }
     try { await service.#seed(); return service }
-    catch (e) { service.close(); throw e }
+    catch (e) {
+      try { service.close() } catch { /* preserve the original sanitized failure */ }
+      throw e instanceof WorkspaceSetupError ? e : new WorkspaceSetupError('memory-seed', e)
+    }
   }
   close() {
     try { this.#store.close() } finally {
@@ -39,10 +57,14 @@ export class PortfolioService {
   }
   async #seed() {
     for (const [i, project] of ids.entries()) {
-      const fixture = this.#intel.create(project)
+      let fixture: ReturnType<FixtureIntelligence['create']>
+      try { fixture = this.#intel.create(project) }
+      catch (e) { throw new WorkspaceSetupError('fixture-create', e) }
       this.#fixtures.set(project, fixture)
-      const observation = await this.#intel.capture(project, fixture.grant, standard)
-      if (observation.kind !== 'observed' || observation.source.state !== 'clean') throw Error('Fixture setup unavailable')
+      let observation: Awaited<ReturnType<FixtureIntelligence['capture']>>
+      try { observation = await this.#intel.capture(project, fixture.grant, standard) }
+      catch (e) { throw new WorkspaceSetupError('fixture-capture', e) }
+      if (observation.kind !== 'observed' || observation.source.state !== 'clean') throw new WorkspaceSetupError('fixture-capture')
       this.#commit(project, { type: 'create', name: project === 'dashboard' ? 'Dashboard' : 'Waitlist', worktree: fixture.worktree, priority: i + 1 })
       this.#commit(project, {
         type: 'plan', id: 'continuity', standard,
@@ -75,8 +97,10 @@ export class PortfolioService {
       }
     }
     // Reopen the real SQLite store to exercise recovery, while keeping the fixture authority alive.
-    this.#store.close()
-    this.#store = new MemoryStore(this.#path)
+    try {
+      this.#store.close()
+      this.#store = new MemoryStore(this.#path)
+    } catch (e) { throw new WorkspaceSetupError('memory-reopen', e) }
   }
 
   view(): Workspace {
