@@ -233,14 +233,50 @@ test('C04 trusted checkpoint survives memory-store reopen and stale acceptance i
   store.close()
   store = new MemoryStore(path)
   const saved = store.read(a.project)!
+  const captured = store.history(a.project).find(row => row.event.action.type === 'capture')!
   assert.ok(saved.data.source)
   const checkpoint: Checkpoint = { project: saved.project, worktree: saved.data.worktree,
-    standard: saved.data.objectives[0].standard, observedAt: saved.at, source: saved.data.source }
+    standard: saved.data.objectives[0].standard, observedAt: captured.at, source: saved.data.source }
   assert.deepEqual(await intel.resume(a.project, a.grant, checkpoint, ready), { action: 'review', reason: 'fresh-match' })
   writeFileSync(join(a.root, 'status.txt'), 'changed after acceptance\n')
   assert.deepEqual(await intel.resume(a.project, a.grant, checkpoint, ready), { action: 'refresh', reason: 'dirty-worktree' })
-  const fresh = observed(await capture())
-  send({ type: 'capture', source: fresh.source, next: 'Reconcile stale evidence' })
+  const refresh = await intel.refreshForMemory(a.project, a.grant, checkpoint)
+  assert.equal(refresh.kind, 'update')
+  if (refresh.kind !== 'update') throw Error('memory update required')
+  send(refresh.action)
   assert.equal(store.portfolio()[0].objectives[0].tasks[0].state, 'blocked')
   assert.equal(store.history(a.project).at(-2)?.data.objectives[0].tasks[0].decision, 'accept')
+})
+
+test('C04 incomplete observation invalidates accepted memory without inventing a new revision', async t => {
+  const { intel, a, capture } = setup(t)
+  const dir = mkdtempSync(join(tmpdir(), 'collective-intel-unknown-'))
+  const store = new MemoryStore(join(dir, 'memory.db'))
+  t.after(() => { store.close(); rmSync(dir, { recursive: true, force: true }) })
+  const base = observed(await capture())
+  let op = 0
+  const send = (action: Input['action'], actor = 'founder') => store.commit({
+    project: a.project, actor, operation: 'op-' + ++op, expected: store.read(a.project)?.version ?? 0, action,
+  })
+  send({ type: 'create', name: a.project, worktree: a.worktree, priority: 1 })
+  send({ type: 'plan', id: 'change', outcome: 'Review fixture', exclusions: 'No publication', standard: base.standard,
+    tasks: [{ id: 'review', title: 'Review', criteria: [{ id: 'check', description: 'Synthetic check' }] }] })
+  send({ type: 'capture', source: base.source, next: 'Review fixture' })
+  const target = { objective: 'change', task: 'review' }
+  const artifact = digest('synthetic artifact')
+  send({ type: 'claim', ...target }, 'worker')
+  send({ type: 'submit', ...target, resultId: 'result-1', artifact, summary: 'Synthetic result' }, 'worker')
+  send({ type: 'evidence', ...target, proof: { id: 'proof-1', criterion: 'check', producer: 'worker', source: base.source.fingerprint, artifact, kind: 'check', result: 'pass', reference: 'fixture', environment: 'fixture' } }, 'reviewer')
+  send({ type: 'decide', ...target, decision: 'accept', reason: 'Fixture evidence' })
+  unlinkSync(join(a.root, 'artifact.txt'))
+  const refresh = await intel.refreshForMemory(a.project, a.grant, base)
+  assert.equal(refresh.kind, 'update')
+  if (refresh.kind !== 'update') throw Error('memory update required')
+  assert.deepEqual(refresh.action.source, { ...base.source, state: 'unknown' })
+  send(refresh.action)
+  assert.equal(store.portfolio()[0].objectives[0].tasks[0].state, 'blocked')
+  assert.equal(store.history(a.project).at(-2)?.data.objectives[0].tasks[0].decision, 'accept')
+  assert.equal(store.read(a.project)?.data.source?.state, 'unknown')
+  intel.revoke(a.project, a.grant)
+  assert.deepEqual(await intel.refreshForMemory(a.project, a.grant, base), { kind: 'denied', reason: 'scope' })
 })
