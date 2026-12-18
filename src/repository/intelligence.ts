@@ -45,7 +45,7 @@ function readBounded(path: string, limit: number, deadline: number) {
   const before = statAt(path)
   requireThat(before.isFile())
   requireThat(before.size <= limit, 'limit')
-  const fd = openSync(path, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0))
+  const fd = openSync(path, constants.O_RDONLY | (process.platform === 'win32' ? 0 : (constants.O_NOFOLLOW ?? 0)))
   try {
     requireThat(same(stamp(before), stamp(fstatSync(fd))), 'changed-during-scan')
     const buf = Buffer.alloc(limit + 1)
@@ -88,6 +88,11 @@ export type Observation = {
   observedAt: string
   source: { branch: string; head: string; fingerprint: string; state: 'clean' | 'dirty' }
 }
+// Constructed by a trusted adapter from the local versioned memory store.
+// This is not a public request/authentication contract.
+export type Checkpoint = Omit<Observation, 'kind' | 'source'> & {
+  source: Omit<Observation['source'], 'state'> & { state: 'clean' | 'dirty' | 'unknown' }
+}
 export type Capture = Observation | { kind: 'denied'; reason: 'scope' } | { kind: 'unknown'; reason: UnknownReason }
 export type ResumeInputs = { ownership: 'clear' | 'active' | 'uncertain'; prerequisitesReady: boolean; approvalRequired: boolean; approved: boolean }
 export type Resume = { action: 'deny' | 'pause' | 'refresh' | 'wait_dependencies' | 'wait_approval' | 'review'; reason: string }
@@ -103,7 +108,6 @@ export class FixtureIntelligence {
   #homeIdentity = identity(lstatSync(this.#home))
   #fixtures = new Map<string, Fixture>()
   #active = new Set<string>()
-  #observations = new WeakSet<Observation>()
   #closed = false
 
   constructor() {
@@ -255,7 +259,6 @@ export class FixtureIntelligence {
         } }
       Object.freeze(observation.source)
       Object.freeze(observation)
-      this.#observations.add(observation)
       return observation
     } catch (e) {
       // No exception messages, absolute paths, raw status or file contents cross this boundary.
@@ -263,9 +266,9 @@ export class FixtureIntelligence {
     } finally { this.#active.delete(project) }
   }
 
-  async resume(project: string, grant: string, checkpoint: Observation, input: ResumeInputs, standard = 'standard-1'): Promise<Resume> {
+  async resume(project: string, grant: string, checkpoint: Checkpoint, input: ResumeInputs, standard = 'standard-1'): Promise<Resume> {
     const f = this.#permitted(project, grant)
-    if (!f || !this.#observations.has(checkpoint) || checkpoint.project !== project || checkpoint.worktree !== f.worktree)
+    if (!f || checkpoint.project !== project || checkpoint.worktree !== f.worktree)
       return { action: 'deny', reason: 'scope' }
     if (input.ownership !== 'clear') return { action: 'pause', reason: 'reconcile-owner' }
     const current = await this.capture(project, grant, standard)
@@ -273,7 +276,7 @@ export class FixtureIntelligence {
     if (current.kind === 'unknown') return { action: 'refresh', reason: current.reason }
     if (checkpoint.source.state !== 'clean' || current.source.state !== 'clean')
       return { action: 'refresh', reason: 'dirty-worktree' }
-    if (checkpoint.standard !== current.standard || checkpoint.source.fingerprint !== current.source.fingerprint)
+    if (checkpoint.standard !== current.standard || checkpoint.source.branch !== current.source.branch || checkpoint.source.head !== current.source.head || checkpoint.source.fingerprint !== current.source.fingerprint)
       return { action: 'refresh', reason: 'stale-evidence' }
     if (!input.prerequisitesReady) return { action: 'wait_dependencies', reason: 'prerequisites' }
     if (input.approvalRequired && !input.approved) return { action: 'wait_approval', reason: 'approval' }
