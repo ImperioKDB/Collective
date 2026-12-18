@@ -11,6 +11,21 @@ const browser=await chromium.launch(process.env.CHROME_PATH?{executablePath:proc
 async function inspect(page:Page, width:number, label:string){
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Horizontal overflow: '+label+' '+width)
   assert.ok(await page.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches))
+  if(width===360){
+    const geometry=await page.locator('button.task-row').evaluateAll(rows=>rows.map(row=>{
+      const bounds=row.getBoundingClientRect()
+      const copy=row.querySelector('.task-copy')!.getBoundingClientRect()
+      const state=row.querySelector('.state')!.getBoundingClientRect()
+      return { title:row.querySelector('.task-copy strong')?.textContent, rowWidth:bounds.width,
+        copyWidth:copy.width, copyBottom:copy.bottom, stateTop:state.top,
+        copyRight:copy.right, stateRight:state.right, rowRight:bounds.right }
+    }))
+    for(const g of geometry){
+      assert.ok(g.copyWidth>=g.rowWidth*.65,'Mobile task text column too narrow: '+JSON.stringify(g))
+      assert.ok(g.stateTop>=g.copyBottom-1,'Mobile status must be below task text: '+JSON.stringify(g))
+      assert.ok(g.copyRight<=g.rowRight+1&&g.stateRight<=g.rowRight+1,'Mobile task content outside row: '+JSON.stringify(g))
+    }
+  }
   const results=await new AxeBuilder({page}).analyze()
   assert.deepEqual(results.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})),[],label+' '+width)
   if(screenshotDir)await page.screenshot({path:join(screenshotDir,'p13-'+width+'-'+label+'.png'),fullPage:true,animations:'disabled'})
@@ -112,6 +127,11 @@ try{
         await page.getByRole('button',{name:'Revoke fixture access'}).click()
         await page.getByText('Access revoked. Recorded history is read-only.',{exact:true}).waitFor()
         assert.equal(await page.getByRole('button',{name:'Refresh evidence'}).isDisabled(),true)
+        assert.equal(await page.getByRole('button',{name:'New objective'}).isDisabled(),true)
+        assert.equal(await page.locator('.task-list').getByText('Fixture access revoked; no further task actions permitted.',{exact:true}).count(),3)
+        assert.equal(await page.locator('.task-detail').getByText('Fixture access revoked; no further task actions permitted.',{exact:true}).count(),1)
+        assert.equal(await page.getByText('Refresh before relying on it.',{exact:false}).count(),0)
+        await page.getByText('Source identifiers are historical. Refresh is unavailable after access revocation.',{exact:true}).waitFor()
         await inspect(page,width,'revoked')
       }
       await page.getByRole('button',{name:'Diagnostics',exact:true}).click()
