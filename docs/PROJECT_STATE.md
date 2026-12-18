@@ -5,9 +5,9 @@
 | Document ID | DOC-STATE |
 | Last updated | 2026-12-18 |
 | Phase | Phase 1 — Personal continuity |
-| Current task | P1.2 — Repository Intelligence (disposable fixtures) |
-| Status | P1.2 accepted by founder; P1.3 authorized on a separate stacked branch |
-| Review branch | feat/p1-2-repository-intelligence |
+| Current task | P1.3 — Portfolio and Recovery UI (disposable fixtures) |
+| Status | P1.2 accepted; P1.3 candidate implemented, Windows and visual qualification pending |
+| Review branch | feat/p1-3-portfolio-recovery-ui |
 | Historical baseline | 42eef11f2ad238d4a51acdeb9eb7789dc5638c84 (main as inspected) |
 
 Update this file after every task. A task completes only after deliverables, actual validation and founder approval. This review branch does not change main or authorize implementation.
@@ -79,7 +79,7 @@ Official guidance supports examining a local Codex workflow, optional ChatGPT pl
 |---|---|---|
 | DOC-CLAUDE | CLAUDE.md | R0.1 approved · engineering instructions |
 | DOC-BRIEF | docs/PROJECT_BRIEF.md | R0.1 approved · product overview |
-| DOC-STATE | docs/PROJECT_STATE.md | P1.2 · status and decisions |
+| DOC-STATE | docs/PROJECT_STATE.md | P1.3 · status and decisions |
 | DOC-PRS | docs/PRODUCT_REQUIREMENTS.md | R0.1 approved · new requirements and verbatim historical appendix |
 | DOC-P0.2.1-FEASIBILITY | docs/architecture/P0.2.1_ZERO_COST_STACK_FEASIBILITY.md | Historical report; unchanged |
 | DOC-R0.2 | docs/architecture/R0.2_INTELLIGENCE_INTEGRATION.md | Research approved |
@@ -120,3 +120,5 @@ Official guidance supports examining a local Codex workflow, optional ChatGPT pl
 - 2026-12-18: Founder supplied complete P1.2 Windows qualification output at exact revision `73b5bf6d38bd4bf10bd0e4952fc26831cffb6c43` on `feat/p1-2-repository-intelligence`. Node 24.24.0, npm 10.9.3, Git 2.56.1.windows.2. Build passed; all 36 tests passed (9 foundation, 14 memory, 13 repository), zero failures/skips; two-project memory demo and all three browser widths passed, zero restore gaps, axe violations or external application requests reported; final worktree clean. Evidence is founder-reported, reviewed against the pinned source and independently checked GitHub head, not independently rerun. See [Windows qualification evidence](../task.md#p12-windows-qualification--18-december-2026). P1.2 remains in review pending founder acceptance; next planned milestone P1.3 portfolio and recovery UI requires explicit scope authorization. No private repository access, real repository admission, merges, deployments or additional service spend. Fixture qualification does not establish general repository safety, full C06/C10 or release readiness.
 
 - 2026-12-18: Founder explicitly approved P1.2 and authorized P1.3 implementation and qualification under the Premium Engineering Standard, using disposable fixtures and ₦0 additional service spend. No merges, deployments or private repository access. Preserve the tested P1.2 implementation; P1.3 proceeds on feat/p1-3-portfolio-recovery-ui.
+
+- 2026-12-18: P1.3 candidate implemented on the stacked branch `feat/p1-3-portfolio-recovery-ui` (application/test candidate `da22bce2409bf5ebb3ae05a6ad38a176306e93b4`). The local portfolio connects the existing store and fixture collector through a bounded worker and authenticated loopback routes; priority, new objectives, ordered dependencies, criteria, recovery, approval, reported claims, synthetic check evidence and historical decisions are exposed. Diagnostics retained. No real repository admission, external execution, new dependencies, spending or merges. Windows runtime and manual visual qualification NOT RUN by assistant; expected Node suite 38 tests. See [P1.3 qualification plan](../task.md#p13-implementation-and-qualification--18-december-2026). Next action is exact-head Windows verification and local visual/keyboard review. No P1.3 acceptance or P1.4 implementation authorized by this candidate.
