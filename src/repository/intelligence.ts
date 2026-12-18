@@ -266,6 +266,27 @@ export class FixtureIntelligence {
     } finally { this.#active.delete(project) }
   }
 
+  // Trusted memory adapter: retain the last observed identifiers on failure,
+  // but mark them unknown, never as a fresh observation. Caller must commit
+  // against the checkpoint's expected revision using MemoryStore's owner gate.
+  async refreshForMemory(project: string, grant: string, checkpoint: Checkpoint, standard = 'standard-1'): Promise<
+    { kind: 'denied'; reason: 'scope' } |
+    { kind: 'update'; action: { type: 'capture'; source: Checkpoint['source']; next: string } }
+  > {
+    const fixture = this.#permitted(project, grant)
+    if (!fixture || checkpoint.project !== project || checkpoint.worktree !== fixture.worktree)
+      return { kind: 'denied', reason: 'scope' }
+    const result = await this.capture(project, grant, standard)
+    if (result.kind === 'denied' || !this.#permitted(project, grant))
+      return { kind: 'denied', reason: 'scope' }
+    if (result.kind === 'unknown')
+      return { kind: 'update', action: { type: 'capture',
+        source: { ...checkpoint.source, state: 'unknown' },
+        next: 'Refresh and reconcile source: ' + result.reason } }
+    return { kind: 'update', action: { type: 'capture', source: result.source,
+      next: result.source.state === 'clean' ? 'Review current evidence' : 'Reconcile dirty worktree' } }
+  }
+
   async resume(project: string, grant: string, checkpoint: Checkpoint, input: ResumeInputs, standard = 'standard-1'): Promise<Resume> {
     const f = this.#permitted(project, grant)
     if (!f || checkpoint.project !== project || checkpoint.worktree !== f.worktree)
@@ -274,6 +295,7 @@ export class FixtureIntelligence {
     const current = await this.capture(project, grant, standard)
     if (current.kind === 'denied' || !this.#permitted(project, grant)) return { action: 'deny', reason: 'scope' }
     if (current.kind === 'unknown') return { action: 'refresh', reason: current.reason }
+    if (checkpoint.source.state === 'unknown') return { action: 'refresh', reason: 'incomplete-evidence' }
     if (checkpoint.source.state !== 'clean' || current.source.state !== 'clean')
       return { action: 'refresh', reason: 'dirty-worktree' }
     if (checkpoint.standard !== current.standard || checkpoint.source.branch !== current.source.branch || checkpoint.source.head !== current.source.head || checkpoint.source.fingerprint !== current.source.fingerprint)
