@@ -9,7 +9,7 @@ function State({value}:{value:string}) {
 }
 function Evidence({item}:{item:EvidenceView}) {
   return <div className="evidence">
-    <div className="line wrap"><strong>{item.kind==='claim'?'Reported claim':'Synthetic '+item.kind}</strong><span className={'verdict verdict-'+item.result}>{item.result==='pass'?'Pass reported':item.result==='fail'?'Failure recorded':'Unknown'}</span></div>
+    <div className="line wrap"><strong>{item.kind==='claim'?'Reported claim':'Synthetic '+item.kind}</strong><span className={'verdict verdict-'+item.result}>{item.result==='pass'?(item.kind==='claim'?'Pass reported':'Synthetic check passed'):item.result==='fail'?'Failure recorded':'Unknown'}</span></div>
     <p>{item.reference}</p><p className="muted micro">Producer: {item.producer} · Recorded by: {item.by}</p>
     <p className="muted micro">{item.environment}</p>
     <details className="technical"><summary>Evidence identifiers</summary><dl><dt>Source fingerprint</dt><dd className="mono">{item.source}</dd><dt>Artifact digest</dt><dd className="mono">{item.artifact}</dd></dl></details>
@@ -113,11 +113,12 @@ export function Portfolio({view,busy,submit}:{view:WorkspaceData;busy:boolean;su
   const trigger=useRef<HTMLButtonElement>(null)
   const filtered=view.projects.filter(p=>filter==='all'||(filter==='attention'?['blocked','awaiting_approval','in_review','running','pending'].includes(p.next.state):p.next.state===filter))
   const project=filtered.find(p=>p.id===selected)??filtered[0]
-  const objective=project?.objectives.find(o=>o.id===objectives[project.id])??project?.objectives.find(o=>o.id===project.next.objective)??project?.objectives[0]
-  const task=objective?.tasks.find(t=>t.id===tasks[project.id+'/'+objective.id])??objective?.tasks.find(t=>t.id===project.next.task)??objective?.tasks[0]
+  const objective=project?(project.objectives.find(o=>o.id===objectives[project.id])??project.objectives.find(o=>o.id===project.next.objective)??project.objectives[0]):undefined
+  const task=project&&objective?(objective.tasks.find(t=>t.id===tasks[project.id+'/'+objective.id])??objective.tasks.find(t=>t.id===project.next.task)??objective.tasks[0]):undefined
   const attention=view.projects.filter(p=>['blocked','awaiting_approval','in_review','running','pending'].includes(p.next.state)).length
   const count=view.projects.flatMap(p=>p.objectives.flatMap(o=>o.tasks))
   function closeEditor(){setEdit('');requestAnimationFrame(()=>trigger.current?.focus())}
+  const submitTask:Submit=a=>{if('objective' in a){setObjectives(old=>({...old,[a.project]:a.objective}));setTasks(old=>({...old,[a.project+'/'+a.objective]:a.task}))}return submit(a)}
   return <div className="workspace">
     <div className="hero"><div><span className="eyebrow">LOCAL WORKSPACE / PERSONAL CONTINUITY</span><h1>Project portfolio</h1><p>Know what is verified, what needs attention, and what can safely happen next.</p></div><span className="scope"><span className="scope-dot" aria-hidden="true"/>Disposable fixtures only</span></div>
     <div className="metrics" aria-label="Portfolio summary">
@@ -153,7 +154,7 @@ export function Portfolio({view,busy,submit}:{view:WorkspaceData;busy:boolean;su
           <p className="micro muted">Quality standard: {objective.standard}</p><p className="exclusions">{objective.exclusions}</p>
           <div className="task-list">{objective.tasks.map((t,i)=><button key={t.id} type="button" className={'task-row '+(task?.id===t.id?'selected':'')} aria-pressed={task?.id===t.id} onClick={()=>setTasks(old=>({...old,[project.id+'/'+objective.id]:t.id}))}><span className="task-number">{String(i+1).padStart(2,'0')}</span><span className="task-copy"><strong>{t.title}</strong><span className="micro muted">{t.reason}</span></span><State value={t.state}/></button>)}</div>
         </section>:<section className="panel empty"><h3>No objectives yet</h3><p>Define an expected outcome before recording tasks.</p></section>}
-        {objective&&task&&<TaskPanel key={project.id+'/'+objective.id+'/'+task.id} project={project} objective={objective} task={task} busy={busy} submit={submit}/>}
+        {objective&&task&&<TaskPanel key={project.id+'/'+objective.id+'/'+task.id} project={project} objective={objective} task={task} busy={busy} submit={submitTask}/>}
         <section className="panel history" aria-labelledby="history-title"><h3 id="history-title">Checkpoint history</h3><p className="muted micro">Past decisions are historical, not current verification.</p>
           <details><summary>Inspect {project.history.length} recorded revisions</summary><ol>{project.history.map(h=><li key={h.version}><div className="line wrap"><strong>v{h.version} · {h.label}</strong><time dateTime={h.at} className="micro muted">{time(h.at)}</time></div>{h.task&&<p className="micro muted">Task: {h.task}</p>}{h.reason&&<p>{h.reason}</p>}{h.accepted&&<details className="technical"><summary>Historical accepted evidence</summary>{h.accepted.map((c,i)=><div key={i}><strong>{c.criterion} · {c.verdict}</strong>{c.evidence.map(e=><Evidence key={e.id} item={e}/>)}</div>)}</details>}</li>)}</ol></details>
         </section>
