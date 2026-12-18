@@ -10,15 +10,17 @@ const BODY_LIMIT = 32 * 1024
 async function readAction(req: IncomingMessage, size: number): Promise<unknown> {
   const chunks: Buffer[] = []
   let count = 0
-  req.setTimeout(5000, () => req.destroy())
-  for await (const chunk of req) {
-    const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)
-    count += bytes.length
-    if (count > size || count > BODY_LIMIT) throw Error('Invalid body')
-    chunks.push(bytes)
-  }
-  if (count !== size) throw Error('Incomplete body')
-  return JSON.parse(Buffer.concat(chunks).toString('utf8'))
+  const timer=setTimeout(()=>req.destroy(),5000)
+  try {
+    for await (const chunk of req) {
+      const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)
+      count += bytes.length
+      if (count > size || count > BODY_LIMIT) throw Error('Invalid body')
+      chunks.push(bytes)
+    }
+    if (count !== size) throw Error('Incomplete body')
+    return JSON.parse(Buffer.concat(chunks).toString('utf8'))
+  } finally { clearTimeout(timer) }
 }
 
 export async function start(ttl=30*60_000){
