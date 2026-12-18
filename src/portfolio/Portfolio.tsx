@@ -52,7 +52,9 @@ function PlanEditor({project,draft,change,submit,busy,close}:{project:ProjectVie
     </form>
   </section>
 }
-function TaskPanel({project,objective,task,busy,submit}:{project:ProjectView;objective:ObjectiveView;task:TaskView;busy:boolean;submit:Submit}) {
+function TaskPanel({project,objective,task,busy,submit:onSubmit}:{project:ProjectView;objective:ObjectiveView;task:TaskView;busy:boolean;submit:Submit}) {
+  const heading=useRef<HTMLHeadingElement>(null)
+  const submit:Submit=async action=>{const focused=document.activeElement;const ok=await onSubmit(action);requestAnimationFrame(()=>{if(focused&&(!focused.isConnected||document.activeElement===document.body))heading.current?.focus()});return ok}
   const [reason,setReason]=useState(''),[confirmed,setConfirmed]=useState(false),[summary,setSummary]=useState('')
   const [criterion,setCriterion]=useState(task.criteria[0]?.id??''),[reference,setReference]=useState(''),[result,setResult]=useState<'pass'|'fail'|'unknown'>('unknown')
   const disabled=busy||project.access==='revoked'
@@ -61,7 +63,7 @@ function TaskPanel({project,objective,task,busy,submit}:{project:ProjectView;obj
   async function decide(decision:'accept'|'reject'|'reopen'){if(await submit({...base,kind:'decide',decision,reason})){setReason('');setConfirmed(false)}}
   async function reconcile(kind:'approve'|'reconcile'){if(await submit({...base,kind,confirmed:true,reason})){setReason('');setConfirmed(false)}}
   return <section className="panel task-detail" aria-labelledby="task-title">
-    <div className="line wrap"><h3 id="task-title">{task.title}</h3><State value={task.state}/></div>
+    <div className="line wrap"><h3 id="task-title" ref={heading} tabIndex={-1}>{task.title}</h3><State value={task.state}/></div>
     <p className="task-reason">{task.reason}</p>
     {task.uncertain&&<p className="callout warning">{task.uncertain}</p>}
     {task.owner&&<p className="micro muted">Recorded owner: {task.owner}</p>}
@@ -140,8 +142,8 @@ export function Portfolio({view,busy,submit}:{view:WorkspaceData;busy:boolean;su
         <section className="panel project-overview" aria-labelledby="project-title">
           <div className="line wrap"><div><span className="eyebrow">SELECTED PROJECT</span><h2 id="project-title">{project.name}</h2></div><State value={project.next.state}/></div>
           <div className="next-action"><span className="eyebrow">NEXT PERMITTED ACTION</span><p>{project.next.label}</p></div>
-          <div className="metadata"><div><span>Checkpoint</span><strong>{project.version}</strong></div><div><span>Last capture</span><strong>{time(project.capturedAt)}</strong></div><div><span>Repository state</span><strong>{project.access==='revoked'?'Revoked':stateText(project.source?.state??'unknown')}</strong></div></div>
-          <p className="micro muted">The source state describes the last recorded capture, not a live guarantee. Refresh before relying on it.</p>
+          <div className="metadata"><div><span>Checkpoint</span><strong>{project.version}</strong></div><div><span>Last source record</span><strong>{time(project.capturedAt)}</strong></div><div><span>Repository state</span><strong>{project.access==='revoked'?'Revoked':stateText(project.source?.state??'unknown')}</strong></div></div>
+          <p className="micro muted">The source state describes the last recorded observation or access change, not a live guarantee. Refresh before relying on it.</p>
           <div className="line wrap controls"><div className="priority-control"><label htmlFor="priority">Project priority</label><select id="priority" value={project.priority} disabled={busy||project.access==='revoked'} onChange={e=>void submit({kind:'priority',project:project.id,expected:project.version,priority:Number(e.target.value)})}>{[1,2,3,4,5].map(n=><option key={n} value={n}>{n}{n===1?' — highest':n===5?' — lowest':''}</option>)}</select></div><div className="actions"><button className="secondary" disabled={busy||project.access==='revoked'} onClick={()=>void submit({kind:'refresh',project:project.id,expected:project.version})}>Refresh evidence</button><button ref={trigger} disabled={busy||project.access==='revoked'} onClick={()=>setEdit(project.id)}>New objective</button></div></div>
           <details className="technical"><summary>Source and access details</summary>{project.source&&<dl><dt>Branch</dt><dd>{project.source.branch}</dd><dt>Last known HEAD</dt><dd className="mono">{project.source.head}</dd><dt>Last known fingerprint</dt><dd className="mono">{project.source.fingerprint}</dd></dl>}<p className="micro muted">Synthetic access only. Revocation prevents future captures and local actions for this fixture.</p>
             {project.access==='available'&&<><label className="check-label"><input type="checkbox" checked={revoke} onChange={e=>setRevoke(e.target.checked)} disabled={busy}/>Confirm revocation for this fixture</label><button className="secondary danger" disabled={busy||!revoke} onClick={async()=>{if(await submit({kind:'revoke',project:project.id,expected:project.version,confirmed:true}))setRevoke(false)}}>Revoke fixture access</button></>}
