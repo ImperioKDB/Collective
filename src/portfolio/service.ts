@@ -188,6 +188,7 @@ export class PortfolioService {
         return conflict('Source evidence changed or is unavailable. Review the refreshed checkpoint before continuing.')
     }
     // No caller-controlled identities, digests, checks, paths or executable inputs.
+    if (!('objective' in a)) return conflict('Action unavailable.')
     const objective = p.data.objectives.find(o => o.id === a.objective)
     const task = objective?.tasks.find(t => t.id === a.task)
     if (!objective || !task) return conflict('Task is unavailable in this project.')
