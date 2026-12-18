@@ -4,7 +4,7 @@ import { Portfolio } from './portfolio/Portfolio.tsx'
 import type { Action, Reply, Workspace } from './portfolio/contracts.ts'
 import './style.css'
 
-const launchKey=location.hash.slice(1)
+const launchKey=/^[a-f0-9]{64}$/.test(location.hash.slice(1))?location.hash.slice(1):''
 history.replaceState(null,'','/')
 let csrf=sessionStorage.getItem('csrf')||''
 let expiresAt=Number(sessionStorage.getItem('expiresAt')||0)
