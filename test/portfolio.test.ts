@@ -137,6 +137,12 @@ test('P1.3 authenticated fixture workspace preserves scope, task gates, history 
   assert.equal(project('waitlist').access,'revoked')
   assert.equal(project('waitlist').source?.state,'unknown')
   assert.equal(project('waitlist').next.state,'blocked')
+  for(const objective of project('waitlist').objectives){
+    for(const item of objective.tasks){
+      assert.equal(item.state,'blocked')
+      assert.equal(item.reason,'Fixture access revoked; no further task actions permitted.')
+    }
+  }
   assert.ok(project('waitlist').history.some(h=>h.accepted?.[0].verdict==='pass'))
   await apply('waitlist',{kind:'refresh'},409)
   assert.equal((await post('/end',auth)).status,200)
