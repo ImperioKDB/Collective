@@ -3,11 +3,11 @@
 | Field | Value |
 |---|---|
 | Document ID | DOC-STATE |
-| Last updated | 2026-12-17 |
-| Phase | Revival R0 — Foundation |
-| Current task | P1.0 — Local foundation |
-| Status | P1.0 implemented on review branch. Windows qualification pending |
-| Review branch | feat/p1-0-local-foundation |
+| Last updated | 2026-12-18 |
+| Phase | Phase 1 — Personal continuity |
+| Current task | P1.1 — Project memory |
+| Status | P1.1 accepted by founder; P1.2 authorized on a separate stacked branch |
+| Review branch | feat/p1-1-project-memory |
 | Historical baseline | 42eef11f2ad238d4a51acdeb9eb7789dc5638c84 (main as inspected) |
 
 Update this file after every task. A task completes only after deliverables, actual validation and founder approval. This review branch does not change main or authorize implementation.
@@ -71,7 +71,7 @@ Official guidance supports examining a local Codex workflow, optional ChatGPT pl
 | R0.5 | MVP scope, reference case, requirement traceability/reconciliation and acceptance gates | Approved |
 | R0.6 | Architecture, decisions, quality standards and roadmap | Approved by founder at 04f10cf |
 
-**Current decision** — Founder approved the [R0.6 architecture](architecture/R0.6_ARCHITECTURE.md), foundation consolidation and P1.0 on a separate branch. ADR-001 through ADR-006 are accepted for implementation subject to validation. No approval for live inference, paid services or production access.
+**Current decision** — Founder reported the P1.0 Windows pass and authorized proceeding with P1.1. See [delivery evidence](../task.md) and [memory demo](../README.md). P1.1 Windows qualification subsequently passed at 84fcba158149099a5142d1c9049390522e566da9 based on reviewed founder-supplied terminal output. P1.1 is accepted. P1.2 Repository Intelligence is authorized for implementation and qualification on a separate stacked branch, using disposable fixtures only. Main is unchanged. No live provider or production access.
 
 ## 6. Document index
 
@@ -79,7 +79,7 @@ Official guidance supports examining a local Codex workflow, optional ChatGPT pl
 |---|---|---|
 | DOC-CLAUDE | CLAUDE.md | R0.1 approved · engineering instructions |
 | DOC-BRIEF | docs/PROJECT_BRIEF.md | R0.1 approved · product overview |
-| DOC-STATE | docs/PROJECT_STATE.md | P1.0 · status and decisions |
+| DOC-STATE | docs/PROJECT_STATE.md | P1.1 · status and decisions |
 | DOC-PRS | docs/PRODUCT_REQUIREMENTS.md | R0.1 approved · new requirements and verbatim historical appendix |
 | DOC-P0.2.1-FEASIBILITY | docs/architecture/P0.2.1_ZERO_COST_STACK_FEASIBILITY.md | Historical report; unchanged |
 | DOC-R0.2 | docs/architecture/R0.2_INTELLIGENCE_INTEGRATION.md | Research approved |
@@ -108,3 +108,9 @@ Official guidance supports examining a local Codex workflow, optional ChatGPT pl
 - 2026-12-17: Founder approved R0.6 and authorized merging the foundation through a reviewed PR and beginning P1.0. Earlier proposal labels reflect the original decision record.
 
 - 2026-12-17: PR #1 merged as 10f5f18. P1.0 on feat/p1-0-local-foundation adds local diagnostics and synthetic probes. Linux verification passed. Windows, manual accessibility and personal pilot measurement remain open. See [task.md](../task.md) and [startup instructions](../README.md). No provider, deployment or real project access.
+
+- 2026-12-18: PR #2 marked ready following the reported Windows pass. P1.1 builds on d5b1d7a. SQLite project history and recovery, task ownership and criterion review are implemented as an internal module. All 23 Linux tests passed. No new dependencies or charges.
+
+- 2026-12-18: Founder supplied Windows qualification terminal output from the 09:27:55 WAT session. Exact implementation revision 84fcba158149099a5142d1c9049390522e566da9 confirmed; Node 24.24.0, npm 10.9.3, PowerShell 7.7.0, Git 2.56.1.windows.2; 23/23 tests, two-project memory demo and all three browser widths passed. Restore gap empty; no automated accessibility violations or external page requests reported; final worktree clean. Evidence is founder-reported, reviewed but not independently rerun. See [Windows qualification record](../task.md#p11-windows-qualification--18-december-2026). P1.1 in review pending founder acceptance. P1.2 remains planned under ADR-003, synthetic fixtures only, pending scope authorization. PRs remain unmerged; no new service charges or implementation changes.
+
+- 2026-12-18: Founder explicitly approved P1.1 and authorized P1.2 Repository Intelligence implementation and qualification within ADR-003 and ₦0 additional service charges, disposable fixtures only. No merges, deployments or private repository access. Retain P1.1's qualified implementation and stacked PRs; P1.2 proceeds on feat/p1-2-repository-intelligence. Prior pending-acceptance entries describe the historical qualification state.
