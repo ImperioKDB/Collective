@@ -6,7 +6,7 @@
 | Last updated | 2026-12-18 |
 | Phase | Phase 1 — Personal continuity |
 | Current task | P1.2 — Repository Intelligence (disposable fixtures) |
-| Status | P1.1 accepted; P1.2 Windows qualification passed (founder-reported), founder acceptance pending |
+| Status | P1.2 accepted by founder; P1.3 authorized on a separate stacked branch |
 | Review branch | feat/p1-2-repository-intelligence |
 | Historical baseline | 42eef11f2ad238d4a51acdeb9eb7789dc5638c84 (main as inspected) |
 
@@ -71,7 +71,7 @@ Official guidance supports examining a local Codex workflow, optional ChatGPT pl
 | R0.5 | MVP scope, reference case, requirement traceability/reconciliation and acceptance gates | Approved |
 | R0.6 | Architecture, decisions, quality standards and roadmap | Approved by founder at 04f10cf |
 
-**Current decision** — Founder reported the P1.0 Windows pass and authorized proceeding with P1.1. See [delivery evidence](../task.md) and [memory demo](../README.md). P1.1 Windows qualification subsequently passed at 84fcba158149099a5142d1c9049390522e566da9 based on reviewed founder-supplied terminal output. P1.1 is accepted. P1.2 Repository Intelligence fixture-only Windows qualification passed at 73b5bf6d38bd4bf10bd0e4952fc26831cffb6c43 based on reviewed founder-supplied terminal output. P1.2 remains in review pending founder acceptance and separate P1.3 scope authorization. Main is unchanged. No live provider or production access.
+**Current decision** — Founder reported the P1.0 Windows pass and authorized proceeding with P1.1. See [delivery evidence](../task.md) and [memory demo](../README.md). P1.1 Windows qualification subsequently passed at 84fcba158149099a5142d1c9049390522e566da9 based on reviewed founder-supplied terminal output. P1.1 is accepted. P1.2 Repository Intelligence fixture-only Windows qualification passed at 73b5bf6d38bd4bf10bd0e4952fc26831cffb6c43 based on reviewed founder-supplied terminal output. P1.2 accepted by founder; P1.3 Portfolio and Recovery UI implementation and qualification authorized, disposable fixtures only. Main is unchanged. No live provider or production access.
 
 ## 6. Document index
 
@@ -118,3 +118,5 @@ Official guidance supports examining a local Codex workflow, optional ChatGPT pl
 - 2026-12-18: P1.2 candidate implementation on the separate stacked branch `feat/p1-2-repository-intelligence` (code and tests at `e3d5628a37bf8e02b5429b2aeeb7c1f94045593a`). Added only the internally generated fixture collector and 13 acceptance tests. P1.1 source, UI, dependency pins and lockfile unchanged. Static GitHub comparison completed; build and runtime tests NOT RUN (pinned Node 24 Windows environment unavailable in assistant container). See [P1.2 qualification record](../task.md#p12-implementation-and-qualification--18-december-2026). Next action is exact-head Windows qualification; no real repository admission, P1.2 acceptance, PR merge, deployment or new service expenditure authorized or performed. The collector is a fixture harness, not a generalized repository sandbox.
 
 - 2026-12-18: Founder supplied complete P1.2 Windows qualification output at exact revision `73b5bf6d38bd4bf10bd0e4952fc26831cffb6c43` on `feat/p1-2-repository-intelligence`. Node 24.24.0, npm 10.9.3, Git 2.56.1.windows.2. Build passed; all 36 tests passed (9 foundation, 14 memory, 13 repository), zero failures/skips; two-project memory demo and all three browser widths passed, zero restore gaps, axe violations or external application requests reported; final worktree clean. Evidence is founder-reported, reviewed against the pinned source and independently checked GitHub head, not independently rerun. See [Windows qualification evidence](../task.md#p12-windows-qualification--18-december-2026). P1.2 remains in review pending founder acceptance; next planned milestone P1.3 portfolio and recovery UI requires explicit scope authorization. No private repository access, real repository admission, merges, deployments or additional service spend. Fixture qualification does not establish general repository safety, full C06/C10 or release readiness.
+
+- 2026-12-18: Founder explicitly approved P1.2 and authorized P1.3 implementation and qualification under the Premium Engineering Standard, using disposable fixtures and ₦0 additional service spend. No merges, deployments or private repository access. Preserve the tested P1.2 implementation; P1.3 proceeds on feat/p1-3-portfolio-recovery-ui.
