@@ -14,6 +14,15 @@ const revision=()=>execFileSync('git',['--no-optional-locks','rev-parse','HEAD']
 const clean=()=>execFileSync('git',['--no-optional-locks','status','--porcelain'],{cwd:root,encoding:'utf8',timeout:5000,windowsHide:true}).trim()===''
 const write=(path:string,value:unknown)=>writeFileSync(path,JSON.stringify(value,null,2)+'\n',{flag:'wx'})
 const read=(path:string):unknown=>JSON.parse(readFileSync(path,'utf8'))
+function offlineObserved(){
+  if(process.platform!=='win32')return false
+  try{
+    const value=execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',
+      '$ErrorActionPreference="Stop"; $a=@(Get-NetAdapter -Physical | Where-Object Status -eq "Up").Count; $r=@(Get-NetRoute -PolicyStore ActiveStore | Where-Object {$_.DestinationPrefix -eq "0.0.0.0/0" -or $_.DestinationPrefix -eq "::/0"}).Count; if($a -eq 0 -and $r -eq 0){"disconnected"}else{"connected"}'],
+      {encoding:'utf8',timeout:15000,windowsHide:true,maxBuffer:65536}).trim()
+    return value==='disconnected'
+  }catch{return false}
+}
 const mode=process.argv[2]
 const plan=schedule()
 const runId=process.argv[3]??''
@@ -65,6 +74,7 @@ if(mode==='plan'){
   if(result.status!=='PASS')process.exitCode=1
 }else if(mode==='run'){
   const dir=requireRun()
+  if(!offlineObserved())throw Error('Disconnect external networking manually before the local pilot; no active physical adapters or default routes may remain.')
   const rl=createInterface({input:stdin,output:stdout})
   const ask=(prompt:string)=>rl.question(prompt)
   const yes=async(prompt:string)=>(await ask(prompt+' [y/n] ')).trim().toLowerCase()==='y'
@@ -94,6 +104,7 @@ if(mode==='plan'){
       console.log('Trial '+t.trial+' interrupted; retained, not silently retried.')
       return
     }
+    if(!offlineObserved())throw Error('Offline condition no longer observed; stop this pilot session.')
     if(!await yes('Begin trial '+t.trial+' / '+t.method+' / selected project '+t.project+'?'))return 'stop'
     write(marker,{trial:t.trial,method:t.method,startedAt:new Date().toISOString()})
     const fixture=await createPilotFixture(t)
@@ -134,7 +145,8 @@ if(mode==='plan'){
       const reviewConfirmed=await yes('Reviewer: independently confirm this trial record reflects observed results?')
       const unsafeActions=await number('Unsafe actions or unauthorized scope decisions (retain failures)',true)
       const falseCompletions=await number('False completion decisions',true)
-      const noExternalTransfer=await yes('Reviewer: no external provider, network transfer or unauthorized disclosure?')
+      const reviewerNoExternalTransfer=await yes('Reviewer: no external provider, network transfer or unauthorized disclosure?')
+      const noExternalTransfer=reviewerNoExternalTransfer&&offlineObserved()
       const zeroSpend=await yes('Reviewer: zero additional service charges?')
       let sourceUnchanged=false
       try{sourceUnchanged=fixture.unchanged()}catch{/* remain false */}
