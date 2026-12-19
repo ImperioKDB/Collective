@@ -30,6 +30,9 @@ export class WorkspaceSetupError extends Error {
   }
 }
 
+export type SeedPhase = 'fixture-create' | 'fixture-capture' | 'memory-seed'
+type SeedObserver = (project: ProjectId, phase: SeedPhase, elapsedMs: number) => void
+
 export class PortfolioService {
   #root = mkdtempSync(join(tmpdir(), 'collective-portfolio-'))
   #path = join(this.#root, 'memory.sqlite')
@@ -41,11 +44,11 @@ export class PortfolioService {
 
   constructor(intel = new FixtureIntelligence()) { this.#intel = intel }
 
-  static async create(intel?: FixtureIntelligence) {
+  static async create(intel?: FixtureIntelligence, onSeedPhase?: SeedObserver) {
     let service: PortfolioService
     try { service = new PortfolioService(intel) }
     catch (e) { throw new WorkspaceSetupError('local-resources', e) }
-    try { await service.#seed(); return service }
+    try { await service.#seed(onSeedPhase); return service }
     catch (e) {
       try { service.close() } catch { /* preserve the original sanitized failure */ }
       throw e instanceof WorkspaceSetupError ? e : new WorkspaceSetupError('memory-seed', e)
@@ -59,16 +62,21 @@ export class PortfolioService {
   #commit(project: ProjectId, action: Input['action'], actor = owner) {
     return this.#store.commit({ project, actor, operation: randomUUID(), expected: this.#store.read(project)?.version ?? 0, action })
   }
-  async #seed() {
+  async #seed(onSeedPhase?: SeedObserver) {
     for (const [i, project] of ids.entries()) {
+      let started = performance.now()
       let fixture: ReturnType<FixtureIntelligence['create']>
       try { fixture = this.#intel.create(project) }
       catch (e) { throw new WorkspaceSetupError('fixture-create', e) }
+      onSeedPhase?.(project, 'fixture-create', performance.now() - started)
       this.#fixtures.set(project, fixture)
+      started = performance.now()
       let observation: Awaited<ReturnType<FixtureIntelligence['capture']>>
       try { observation = await this.#intel.capture(project, fixture.grant, standard) }
       catch (e) { throw new WorkspaceSetupError('fixture-capture', e) }
       if (observation.kind !== 'observed' || observation.source.state !== 'clean') throw new WorkspaceSetupError('fixture-capture')
+      onSeedPhase?.(project, 'fixture-capture', performance.now() - started)
+      started = performance.now()
       this.#commit(project, { type: 'create', name: project === 'dashboard' ? 'Dashboard' : 'Waitlist', worktree: fixture.worktree, priority: i + 1 })
       this.#commit(project, {
         type: 'plan', id: 'continuity', standard,
@@ -99,6 +107,7 @@ export class PortfolioService {
           environment: 'Disposable fixture; source-state check only',
         } }, 'fixture-check')
       }
+      onSeedPhase?.(project, 'memory-seed', performance.now() - started)
     }
     // Reopen the real SQLite store to exercise recovery, while keeping the fixture authority alive.
     try {
