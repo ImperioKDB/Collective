@@ -2,6 +2,8 @@ import { createRoot } from 'react-dom/client'
 import { useEffect, useRef, useState } from 'react'
 import { Portfolio } from './portfolio/Portfolio.tsx'
 import type { Action, Reply, Workspace } from './portfolio/contracts.ts'
+import type { HandoffRequest } from './handoff/HandoffPanel.tsx'
+import type { BrowserReply } from './handoff/contracts.ts'
 import './style.css'
 
 const launchKey=/^[a-f0-9]{64}$/.test(location.hash.slice(1))?location.hash.slice(1):''
@@ -9,7 +11,7 @@ history.replaceState(null,'','/')
 let csrf=sessionStorage.getItem('csrf')||''
 let expiresAt=Number(sessionStorage.getItem('expiresAt')||0)
 class SessionExpired extends Error {}
-async function post(path:string,body?:Action,launch=''){
+async function post(path:string,body?:unknown,launch=''){
   const headers:Record<string,string>=launch?{'X-Launch':launch}:{'X-CSRF':csrf}
   if(body)headers['Content-Type']='application/json'
   const response=await fetch('/'+path,{method:'POST',headers,body:body?JSON.stringify(body):undefined,credentials:'same-origin',cache:'no-store'})
@@ -78,6 +80,14 @@ function App(){
     })
     return success
   }
+  const handoffRequest:HandoffRequest=async(operation,body)=>{
+    let result:BrowserReply|undefined
+    await run(async()=>{
+      const reply=await post('handoff/'+operation,body)
+      if(!closed.current)result=reply.data as BrowserReply
+    })
+    return result
+  }
   async function runChecks(){
     await run(async()=>{
       setResult(undefined)
@@ -113,7 +123,7 @@ function App(){
       {ended?<section className="panel centered"><span className="eyebrow">LOCAL SESSION</span><h1>Session ended.</h1><p>Stop the local process with Ctrl+C. Start Collective again for a new disposable workspace.</p></section>:<>
         <div className="feedback" aria-live="polite" aria-atomic="true">{busy?<p className="notice">Working locally… Please keep this page open.</p>:notice?<p className="notice">{notice}</p>:null}</div>
         {error&&<p className="error global-error" role="alert">{error}</p>}
-        {screen==='portfolio'?(view?<Portfolio view={view} busy={busy} submit={submit}/>:<section className="panel centered"><span className="eyebrow">DISPOSABLE WORKSPACE</span><h1>{busy?'Opening your workspace…':'Workspace unavailable'}</h1><p>{busy?'Preparing two synthetic projects and recovering their local checkpoints.':'The workspace could not be loaded. No real repositories were opened.'}</p>{!busy&&<button onClick={()=>void run(loadWorkspace)}>Retry workspace</button>}</section>):<div className="diagnostics">
+        {screen==='portfolio'?(view?<Portfolio view={view} busy={busy} submit={submit} handoffRequest={handoffRequest}/>:<section className="panel centered"><span className="eyebrow">DISPOSABLE WORKSPACE</span><h1>{busy?'Opening your workspace…':'Workspace unavailable'}</h1><p>{busy?'Preparing two synthetic projects and recovering their local checkpoints.':'The workspace could not be loaded. No real repositories were opened.'}</p>{!busy&&<button onClick={()=>void run(loadWorkspace)}>Retry workspace</button>}</section>):<div className="diagnostics">
           <span className="eyebrow">LOCAL DIAGNOSTICS</span><h1>{busy?'Checking your setup…':!result?'Checks unavailable.':count===3?'All checks passed.':'Your setup needs attention.'}</h1>
           <p className="muted">These checks use temporary data. Your own projects stay untouched.</p>
           <section className="panel check-panel" aria-label="Runtime checks">{checks.map(([title,note,tip],i)=>{
