@@ -20,7 +20,9 @@ port.on('message', (message: { kind: 'view' | 'action' | 'observe' | 'close'; ac
     }
     let result: Reply | ObserveReply
     try {
-      service ??= await PortfolioService.create(new FixtureIntelligence(profile))
+      service ??= await PortfolioService.create(new FixtureIntelligence(profile), profile === 'scale-2000'
+        ? (project, phase, elapsedMs) => console.error('collective-scale-phase '+project+' '+phase+' '+elapsedMs.toFixed(3))
+        : undefined)
       result = message.kind === 'view'
         ? { ok: true, view: service.view(), notice: '' }
         : message.kind === 'observe' ? (profile === 'standard' ? await service.observe(message.action) : {ok:false,status:409,message:'Scale qualification does not export handoffs.'}) : await service.execute(message.action)
