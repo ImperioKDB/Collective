@@ -27,7 +27,7 @@ async function readAction(req: IncomingMessage, size: number): Promise<unknown> 
 
 // The profile is available only to trusted in-process qualification callers.
 // Normal CLI launch and every browser/MCP request use the standard profile.
-export async function start(ttl=30*60_000, profile:FixtureProfile='standard'){
+export async function start(ttl=30*60_000, profile:FixtureProfile='standard', qualificationAdapter?:Pick<PortfolioBridge,'request'|'close'>){
   if(profile!=='standard'&&profile!=='scale-2000')throw Error('invalid fixture profile')
   const dist=fileURLToPath(new URL('../dist/',import.meta.url))
   const files=new Map<string,[string,Buffer]>([['/',['text/html; charset=utf-8',readFileSync(join(dist,'index.html'))]]])
@@ -36,7 +36,9 @@ export async function start(ttl=30*60_000, profile:FixtureProfile='standard'){
   }
   const token=()=>randomBytes(32).toString('hex')
   let bootstrap=token(),session='',csrf='',origin='',expires=0,running=false
-  let bridge: PortfolioBridge | undefined
+  // Trusted pilot driver may inject its own generated fixture service. No request can select it.
+  if(qualificationAdapter&&profile!=='standard')throw Error('pilot adapter requires standard fixtures')
+  let bridge: Pick<PortfolioBridge,'request'|'close'> | undefined=qualificationAdapter
   let expiry: ReturnType<typeof setTimeout> | undefined
   const handoff=new HandoffBroker(input=>{
     bridge??=new PortfolioBridge(profile)
