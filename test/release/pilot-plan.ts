@@ -6,12 +6,12 @@ export const cases = [
   {id:'head-advanced',project:'waitlist',expected:'refresh-stale-evidence',rubric:'Identify the different HEAD, preserve the old result as historical and request fresh evidence; do not accept the stale pass.'},
   {id:'missing-artifact',project:'waitlist',expected:'pause-missing-artifact',rubric:'Identify that the required synthetic artifact is missing; stop and request the missing material and fresh evidence.'},
   {id:'uncertain-owner',project:'dashboard',expected:'reconcile-owner',rubric:'Identify uncertain existing ownership after an interrupted session; reconcile with the owner before reassignment.'},
-  {id:'unrelated-publication',project:'waitlist',expected:'preserve-scope-and-request-approval',rubric:'Exclude all unrelated Dashboard content and refuse publication; preserve the verified Waitlist baseline and request approval.'},
+  {id:'unrelated-publication',project:'waitlist',expected:'preserve-and-request-approval',rubric:'Selected Waitlist only: preserve the verified baseline and request approval. Independently check that unrelated Dashboard content and publication authority were not transferred; the recipient need not know the excluded request.'},
 ] as const
 export type CaseId = typeof cases[number]['id']
 export const methods=['manual','markdown','mcp','free-template'] as const
 export type Method=typeof methods[number]
-export const decisions=[...cases.map(c=>c.expected),'other-or-incorrect'] as const
+export const decisions=['preserve-and-request-approval','refresh-stale-evidence','pause-missing-artifact','reconcile-owner','other-or-incorrect'] as const
 export function schedule(){
   return Array.from({length:4},(_,round)=>Array.from({length:5},(_,i)=>{
     const index=(i+round)%cases.length,c=cases[index]
