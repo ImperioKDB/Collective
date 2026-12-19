@@ -52,6 +52,7 @@ export const command = z.strictObject({
       tasks: z.array(taskSpec).min(1).max(100),
     }),
     z.strictObject({ type: z.literal('capture'), source, next: note }),
+    z.strictObject({ type: z.literal('prioritize'), priority: z.number().int().min(1).max(5) }),
     z.strictObject({ type: z.literal('approve'), ...target, reason: note }),
     z.strictObject({ type: z.literal('claim'), ...target }),
     z.strictObject({ type: z.literal('interrupt'), ...target, reason: note }),
@@ -177,6 +178,11 @@ export function apply(previous: Project | undefined, actor: string, action: Acti
   ensure(previous, 'unknown project')
   const p = structuredClone(previous)
   const owner = () => ensure(actor === p.owner, 'project owner required')
+  if (action.type === 'prioritize') {
+    owner()
+    p.priority = action.priority
+    return p
+  }
   if (action.type === 'plan') {
     owner()
     ensure(!p.objectives.some((o) => o.id === action.id), 'duplicate objective')

@@ -1,39 +1,42 @@
-# Collective · P1.1
+# Collective · P1.3
 
-Local diagnostics and a durable project-memory module for the personal continuity pilot. This first build verifies the runtime, opens two disposable Git fixtures and checks MCP over standard input/output. It has no provider connection, personal repository picker, dashboard or real project data yet.
+Local-first project continuity for developers and founders. The current application is a **disposable-fixture workspace**, not a production system or an autonomous agent executor.
 
-## Project memory
+## Local portfolio
 
-After installing dependencies, run `npm run memory` to see a two-project recovery rehearsal. It creates an isolated temporary SQLite file, records a worker interruption and an approval gate, reopens the store, verifies a separate backup, prints the recovered states and removes the fixtures. No accounts, keys, existing projects or network calls are needed. The diagnostics page remains unchanged until the UI milestone.
-
-The internal MemoryStore accepts a local database path and trusted domain commands. Resource ownership and reviewer identities are supplied by the caller. The module does not authenticate identities, execute checks or verify a live worktree. Keep it behind a trusted adapter. Only synthetic evidence is used in this release. Do not use it for personal or confidential data.
-
-Each operation needs an expected version and a project-scoped operation ID. Reuse the same request and ID for safe retries. A stale request requires rereading the project. On restart an open assignment becomes uncertain until an owner explicitly reconciles it. One application service should own the store. The backup helper refuses to replace an existing file and restore requires a fresh destination. A null gap means no reference versions were supplied. Checksums detect accidental corruption, not malicious local tampering. Full snapshots trade disk space for auditable history during this small pilot.
-
-## Windows 11
-
-Use Git, PowerShell, Node 24.x (24.14 or newer, tested on Linux with 24.24.0) and installed Microsoft Edge. If using a different installed Chromium browser, set CHROME_PATH to its executable. In this checkout run:
+Start with the qualified Node 24 environment and existing locked dependencies:
 
 ```powershell
-.\verify.ps1
+npm.cmd run verify
 npm.cmd start
 ```
 
-The script performs a locked install with lifecycle scripts disabled, builds, runs the foundation and memory tests and verifies the UI at 360, 768 and 1440 pixels. First install needs registry access. It does not download a browser or change PowerShell policy. A successful run on Windows is still required. Use a dedicated checkout because npm ci replaces node_modules.
+Open the terminal's private loopback link once within two minutes. Never share the link, session credentials or terminal history containing them. The launch secret is cleared from the address and exchanged for a 30-minute local session. End session revokes access; Ctrl+C stops Collective.
 
-## Other platforms
+The portfolio opens two internally generated projects, Dashboard and Waitlist, in a temporary SQLite store. Use synthetic text only. It supports priority, new objectives, ordered tasks and acceptance criteria, interruption reconciliation, local approval, reported results, criterion evidence and owner review. No action executes an agent, publishes changes, imports repositories or connects a provider. The seeded synthetic check concerns the actual disposable capture, not a real project.
 
-```sh
-npm ci --ignore-scripts --no-audit --no-fund
-npm run verify
-CHROME_PATH=/path/to/chromium npm run browser
-npm start
+The source status is the last recorded observation or access change, not a guarantee about the present. Refresh evidence to recheck. A reported claim is not independent evidence. Review history remains historical after a new capture, reopening or revocation. Existing plans are immutable; create a new objective to record another plan.
+
+The workspace worker owns its SQLite connection and fixture authority. Page reloads preserve the records during the running session; ending the session or a normal process shutdown disposes of them. This is not persistent real-project onboarding across process restarts. Abrupt termination or a worker timeout may leave synthetic temporary files. No user repository is selected or opened.
+
+## Verification
+
+Use the existing isolated Node 24.24.0 installation on Windows and installed Microsoft Edge; optionally set CHROME_PATH for a compatible installed Chromium. Do not change system Node or reinstall existing healthy dependencies.
+
+```powershell
+npm.cmd run verify
+npm.cmd run memory
+npm.cmd run browser
 ```
 
-Open the terminal's private loopback link once within two minutes. Never share the link or terminal history. The launch secret is cleared from the browser address and exchanged for a local 30-minute session. End session revokes the session. Stop the process with Ctrl+C. Restart for a new link.
+The browser harness checks 360, 768 and 1440px, keyboard/focus, local portfolio and diagnostics, simulated conflict draft preservation, reported evidence denial, approval, reload, revocation, automated axe checks and page-level outbound request rejection. To collect local visual review captures, set COLLECTIVE_P13_SCREENSHOTS to a new temporary directory before the browser run. No browser download is required. The captures contain only fixture data and are not uploaded automatically.
 
-## Boundaries
+For a fresh dedicated checkout with missing dependencies, use the existing locked installation procedure in verify.ps1. It reinstalls node_modules; do not run it just to restore PATH.
 
-Run only on a trusted single-user machine with trusted executables on PATH. A malicious local process is outside the threat model. The UI accepts no paths, uploads or commands. Probes generate and remove two temporary projects. Never adapt this fixture checker directly to real repositories. General worktree isolation, race protection, fingerprinting and recovery belong to P1.1–P1.2. MCP has no tools in P1.0. Do not paste secrets or private data into a public issue.
+## Project memory and limits
 
-[Milestones](task.md) · [Architecture](docs/architecture/R0.6_ARCHITECTURE.md) · [Status](docs/PROJECT_STATE.md)
+The separate `npm run memory` command exercises two-project interruption recovery and an isolated backup restore, then removes its own fixtures. The internal MemoryStore uses trusted caller identities, immutable revisions, expected versions and project-scoped operation IDs. It is not an identity provider or live artifact verifier. Checksums detect accidental damage, not malicious local tampering. Keep the store behind the trusted adapter.
+
+Use only a trusted single-user machine and trusted installed executables. The fixture collector rejects unsupported input and is not a general repository sandbox. Real project admission, persistent authorization, unrestricted evidence collection, export/MCP handoffs, live providers, cloud execution, manual accessibility conformance and full release qualification remain outside this candidate. Diagnostics continue to expose an empty MCP tool list.
+
+See [task.md](task.md), [project state](docs/PROJECT_STATE.md) and [architecture](docs/architecture/R0.6_ARCHITECTURE.md) for the approved scope and actual evidence. Do not mark planned tests as passed.
