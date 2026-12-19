@@ -1,6 +1,7 @@
 param(
   [Parameter(Mandatory=$true)][ValidatePattern('^[0-9a-f]{40}$')][string]$ExpectedRevision,
-  [switch]$OfflineConfirmed
+  [switch]$OfflineConfirmed,
+  [switch]$PerformanceOnly
 )
 $ErrorActionPreference='Stop'
 $PSNativeCommandUseErrorActionPreference=$false
@@ -9,7 +10,7 @@ $root=(Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 Push-Location $root
 $priorEnv=@{}
 $evidence=$null
-$summary=[ordered]@{ schema=1; revision=$ExpectedRevision; status='NOT RUN'; steps=[ordered]@{} }
+$summary=[ordered]@{ schema=1; revision=$ExpectedRevision; mode=$(if($PerformanceOnly){'performance-only'}else{'full'}); status='NOT RUN'; steps=[ordered]@{} }
 function Network-Observation {
   # Read-only Windows observations; never disable adapters or change policy.
   $physical=@(Get-NetAdapter -Physical -ErrorAction Stop | Where-Object Status -eq 'Up').Count
@@ -94,50 +95,65 @@ try {
   $env:COLLECTIVE_P14_SCREENSHOTS=Join-Path $evidence 'browser'
   $env:COLLECTIVE_P15_SCREENSHOTS=Join-Path $evidence 'failure-states'
   $summary.environment='Child process allowlist; no inherited provider credential variables. No OS or account credential stores changed.'
-  $built=Run-Check 'build' $nodeExe @($npmCli,'run','build')
-  if($built){
-    $summary.distSha256=Dist-Digest (Join-Path $root 'dist')
-    $null=Run-Check 'full-regression' $nodeExe @($npmCli,'test')
-    $null=Run-Check 'memory' $nodeExe @($npmCli,'run','memory')
-    $null=Run-Check 'browser' $nodeExe @($npmCli,'run','browser')
-    $null=Run-Check 'failure-states' $nodeExe @('test/release/browser-states.ts')
-    $null=Run-Check 'C10-benchmark' $nodeExe @('test/release/benchmark.ts')
+  if($PerformanceOnly){
+    # A failed focused check must not be mistaken for a full release run.
+    $built=Run-Check 'build' $nodeExe @($npmCli,'run','build')
+    if($built){
+      $summary.distSha256=Dist-Digest (Join-Path $root 'dist')
+      $focused=Run-Check 'focused-repository-and-release' $nodeExe @('--test','test/repository.test.ts','test/release.test.ts')
+      if($focused){$null=Run-Check 'C10-benchmark' $nodeExe @('test/release/benchmark.ts')}
+      else{$summary.steps['C10-benchmark']='NOT RUN'}
+    }else{
+      $summary.steps['focused-repository-and-release']='NOT RUN'
+      $summary.steps['C10-benchmark']='NOT RUN'
+    }
+    $summary.deferredFullChecks=@('full-regression','memory','browser','failure-states','source-archive','clean-package-install','clean-package-build','reproducible-dist','clean-package-regression')
   }else{
-    foreach($name in @('full-regression','memory','browser','failure-states','C10-benchmark')){$summary.steps[$name]='NOT RUN'}
-  }
-  $archive=Join-Path $evidence 'Collective-source.zip'
-  $archived=Run-Check 'source-archive' 'git' @('archive','--format=zip',"--output=$archive",$ExpectedRevision)
-  if($archived){
-    $summary.archiveSha256=(Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
-    $package=Join-Path $evidence 'clean-source'
-    Expand-Archive -LiteralPath $archive -DestinationPath $package
-    Push-Location $package
-    try {
-      if((Get-FileHash -LiteralPath 'package-lock.json' -Algorithm SHA256).Hash.ToLowerInvariant() -ne $summary.lockSha256){throw 'Packaged lockfile mismatch.'}
-      # Cache-only installation in NEW extraction; never reinstall existing dependencies.
-      if((& $nodeExe -p 'process.versions.node') -ne '24.24.0' -or $LASTEXITCODE -ne 0){throw 'Packaged runtime mismatch.'}
-      $installed=Run-Check 'clean-package-install' $nodeExe @($npmCli,'ci','--offline','--ignore-scripts','--no-audit','--no-fund')
-      if($installed){
-        $packageBuilt=Run-Check 'clean-package-build' $nodeExe @($npmCli,'run','build')
-        if($packageBuilt -and $built){
-          $summary.packageDistSha256=Dist-Digest (Join-Path $package 'dist')
-          $summary.steps['reproducible-dist']=if($summary.packageDistSha256 -eq $summary.distSha256){'PASS'}else{'FAIL'}
-        }else{$summary.steps['reproducible-dist']='NOT RUN'}
-        if($packageBuilt){$null=Run-Check 'clean-package-regression' $nodeExe @($npmCli,'test')}
-        else{$summary.steps['clean-package-regression']='NOT RUN'}
-      }else{
-        Write-Host 'Offline cache may be incomplete. No package download or original dependency reinstall attempted.'
-        foreach($name in @('clean-package-build','reproducible-dist','clean-package-regression')){$summary.steps[$name]='NOT RUN'}
-      }
-    }finally{Pop-Location}
-  }else{
-    foreach($name in @('clean-package-install','clean-package-build','reproducible-dist','clean-package-regression')){$summary.steps[$name]='NOT RUN'}
+    $built=Run-Check 'build' $nodeExe @($npmCli,'run','build')
+    if($built){
+      $summary.distSha256=Dist-Digest (Join-Path $root 'dist')
+      $null=Run-Check 'full-regression' $nodeExe @($npmCli,'test')
+      $null=Run-Check 'memory' $nodeExe @($npmCli,'run','memory')
+      $null=Run-Check 'browser' $nodeExe @($npmCli,'run','browser')
+      $null=Run-Check 'failure-states' $nodeExe @('test/release/browser-states.ts')
+      $null=Run-Check 'C10-benchmark' $nodeExe @('test/release/benchmark.ts')
+    }else{
+      foreach($name in @('full-regression','memory','browser','failure-states','C10-benchmark')){$summary.steps[$name]='NOT RUN'}
+    }
+    $archive=Join-Path $evidence 'Collective-source.zip'
+    $archived=Run-Check 'source-archive' 'git' @('archive','--format=zip',"--output=$archive",$ExpectedRevision)
+    if($archived){
+      $summary.archiveSha256=(Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+      $package=Join-Path $evidence 'clean-source'
+      Expand-Archive -LiteralPath $archive -DestinationPath $package
+      Push-Location $package
+      try {
+        if((Get-FileHash -LiteralPath 'package-lock.json' -Algorithm SHA256).Hash.ToLowerInvariant() -ne $summary.lockSha256){throw 'Packaged lockfile mismatch.'}
+        # Cache-only installation in NEW extraction; never reinstall existing dependencies.
+        if((& $nodeExe -p 'process.versions.node') -ne '24.24.0' -or $LASTEXITCODE -ne 0){throw 'Packaged runtime mismatch.'}
+        $installed=Run-Check 'clean-package-install' $nodeExe @($npmCli,'ci','--offline','--ignore-scripts','--no-audit','--no-fund')
+        if($installed){
+          $packageBuilt=Run-Check 'clean-package-build' $nodeExe @($npmCli,'run','build')
+          if($packageBuilt -and $built){
+            $summary.packageDistSha256=Dist-Digest (Join-Path $package 'dist')
+            $summary.steps['reproducible-dist']=if($summary.packageDistSha256 -eq $summary.distSha256){'PASS'}else{'FAIL'}
+          }else{$summary.steps['reproducible-dist']='NOT RUN'}
+          if($packageBuilt){$null=Run-Check 'clean-package-regression' $nodeExe @($npmCli,'test')}
+          else{$summary.steps['clean-package-regression']='NOT RUN'}
+        }else{
+          Write-Host 'Offline cache may be incomplete. No package download or original dependency reinstall attempted.'
+          foreach($name in @('clean-package-build','reproducible-dist','clean-package-regression')){$summary.steps[$name]='NOT RUN'}
+        }
+      }finally{Pop-Location}
+    }else{
+      foreach($name in @('clean-package-install','clean-package-build','reproducible-dist','clean-package-regression')){$summary.steps[$name]='NOT RUN'}
+    }
   }
   $summary.networkAfter=Network-Observation
   $summary.steps['offline-boundary-observation']=if($summary.networkBefore.disconnected -and $summary.networkAfter.disconnected){'PASS'}else{'FAIL'}
   $dirty=git status --porcelain
   $summary.steps['clean-worktree']=if($LASTEXITCODE -eq 0 -and !$dirty -and (git rev-parse HEAD) -eq $ExpectedRevision){'PASS'}else{'FAIL'}
-  $summary.status=if(@($summary.steps.Values | Where-Object {$_ -ne 'PASS'}).Count -eq 0){'AUTOMATED PASS'}else{'NO-GO'}
+  $summary.status=if(@($summary.steps.Values | Where-Object {$_ -ne 'PASS'}).Count -eq 0){if($PerformanceOnly){'PERFORMANCE PASS'}else{'AUTOMATED PASS'}}else{'NO-GO'}
 } catch {
   $summary.status='NO-GO'
   $summary.blocker='Qualification stopped; inspect local environment and preceding message. No release approval.'
@@ -157,4 +173,4 @@ try {
   Write-Host $json
   Pop-Location
 }
-if($summary.status -ne 'AUTOMATED PASS'){exit 1}
+if($summary.status -notin @('AUTOMATED PASS','PERFORMANCE PASS')){exit 1}
