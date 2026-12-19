@@ -19,7 +19,7 @@ function canonical(markdown:string):unknown {
   return JSON.parse(match[1])
 }
 function expectPreview(reply:BrowserReply):Preview {
-  assert.ok(reply.ok&&'preview' in reply,JSON.stringify(reply))
+  assert.ok(reply.ok&&'preview' in reply,'Scoped preview unavailable')
   return reply.preview
 }
 function expectGrant(reply:BrowserReply):Grant {
@@ -117,10 +117,10 @@ test('P1.4 broker fences changed checkpoints, expiry and in-flight revocation',a
   const project=()=>service.view().projects.find(p=>p.id==='dashboard')!
   let now=Date.now()
   let defer=false
-  let release:(()=>void)|undefined
+  const deferred:{release?:()=>void}={}
   const events:string[]=[]
   const broker=new HandoffBroker(async input=>{
-    if(defer)await new Promise<void>(resolve=>{release=resolve})
+    if(defer)await new Promise<void>(resolve=>{deferred.release=resolve})
     return service.observe(input)
   },()=>now,event=>events.push(event))
   t.after(()=>broker.close())
@@ -134,9 +134,9 @@ test('P1.4 broker fences changed checkpoints, expiry and in-flight revocation',a
   assert.equal((await broker.read(g.token,{method:'get_checkpoint',arguments:{path:'outside'}})).ok,false)
   defer=true
   const pending=broker.read(g.token,{method:'get_checkpoint',arguments:{}})
-  assert.ok(release)
+  assert.ok(deferred.release)
   broker.revoke()
-  release!()
+  deferred.release()
   assert.equal((await pending).ok,false)
   defer=false
   const second=expectGrant(await broker.share('grant',{previewId:p.previewId,confirmed:true},origin,expiry))
