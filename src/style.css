@@ -186,3 +186,12 @@ legend{font-size:.84rem;font-weight:700;padding:0 6px;color:var(--ink)}
   .panel>.line h2{font-size:1.6rem}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* P1.4: exact recipient preview uses existing local surface/spacing tokens. */
+.handoff-panel>p,.handoff-panel>.actions,.handoff-panel>div[role="status"]{margin-top:10px}
+.handoff-preview{border-top:1px solid var(--line);margin-top:16px;padding-top:14px;min-width:0}
+.handoff-preview>h4{margin:0 0 10px}
+.handoff-preview>p,.handoff-preview>button,.handoff-preview>.line{margin-top:10px}
+.handoff-preview .handoff-data{min-height:220px;max-width:100%;width:100%;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;resize:vertical;font-size:.78rem;line-height:1.55}
+.handoff-preview input[readonly]{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.8rem}
+.handoff-preview h4:focus{outline:2px solid var(--green);outline-offset:4px}
