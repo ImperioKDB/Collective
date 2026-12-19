@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { probe } from './probes.ts'
 import { PortfolioBridge } from './portfolio/bridge.ts'
 import { HandoffBroker } from './handoff/broker.ts'
+import type { FixtureProfile } from './repository/intelligence.ts'
 
 const BODY_LIMIT = 32 * 1024
 async function readAction(req: IncomingMessage, size: number): Promise<unknown> {
@@ -24,7 +25,10 @@ async function readAction(req: IncomingMessage, size: number): Promise<unknown> 
   } finally { clearTimeout(timer) }
 }
 
-export async function start(ttl=30*60_000){
+// The profile is available only to trusted in-process qualification callers.
+// Normal CLI launch and every browser/MCP request use the standard profile.
+export async function start(ttl=30*60_000, profile:FixtureProfile='standard'){
+  if(profile!=='standard'&&profile!=='scale-2000')throw Error('invalid fixture profile')
   const dist=fileURLToPath(new URL('../dist/',import.meta.url))
   const files=new Map<string,[string,Buffer]>([['/',['text/html; charset=utf-8',readFileSync(join(dist,'index.html'))]]])
   for(const file of readdirSync(join(dist,'assets'))){
@@ -35,7 +39,7 @@ export async function start(ttl=30*60_000){
   let bridge: PortfolioBridge | undefined
   let expiry: ReturnType<typeof setTimeout> | undefined
   const handoff=new HandoffBroker(input=>{
-    bridge??=new PortfolioBridge()
+    bridge??=new PortfolioBridge(profile)
     return bridge.request('observe',input)
   })
   const deadline=Date.now()+120_000
@@ -125,7 +129,7 @@ export async function start(ttl=30*60_000){
         if(!authorized())return json(403)
         return json(reply.ok?200:reply.status,reply)
       }
-      bridge??=new PortfolioBridge()
+      bridge??=new PortfolioBridge(profile)
       const reply=await bridge.request(action?'action':'view',payload)
       if(reply.ok&&action&&typeof payload==='object'&&payload!==null&&'kind' in payload&&payload.kind==='revoke'&&'project' in payload)
         handoff.revokeProject(payload.project)
