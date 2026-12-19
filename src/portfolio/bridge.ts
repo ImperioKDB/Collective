@@ -1,7 +1,9 @@
 import { Worker } from 'node:worker_threads'
 import type { Reply } from './contracts.ts'
+import type { ObserveReply } from '../handoff/contracts.ts'
+type WorkerReply = Reply | ObserveReply
 
-type Pending = { resolve: (value: Reply) => void; timer: ReturnType<typeof setTimeout> }
+type Pending = { resolve: (value: WorkerReply) => void; timer: ReturnType<typeof setTimeout> }
 type WorkerFailure = 'startup' | 'exit' | 'timeout' | 'dispatch' | 'closed'
 const unavailable = (reason: WorkerFailure): Reply => ({ ok: false, status: 500, message: 'Workspace worker unavailable (' + reason + '). Restart Collective.' })
 
@@ -31,7 +33,7 @@ export class PortfolioBridge {
 
   constructor() {
     this.#worker = new Worker(new URL('./worker.ts', import.meta.url), { execArgv: [], env: workspaceEnvironment() })
-    this.#worker.on('message', (reply: Reply) => {
+    this.#worker.on('message', (reply: WorkerReply) => {
       const p = this.#pending
       if (!p) return
       this.#pending = undefined
@@ -49,7 +51,9 @@ export class PortfolioBridge {
     this.#pending = undefined
     if (p) { clearTimeout(p.timer); p.resolve(unavailable(reason)) }
   }
-  request(kind: 'view' | 'action', action?: unknown): Promise<Reply> {
+  request(kind: 'view' | 'action', action?: unknown): Promise<Reply>
+  request(kind: 'observe', action: unknown): Promise<ObserveReply>
+  request(kind: 'view' | 'action' | 'observe', action?: unknown): Promise<WorkerReply> {
     if (this.#closed) return Promise.resolve(unavailable(this.#failure))
     if (this.#pending) return Promise.resolve({ ok: false, status: 409, message: 'Another workspace request is in progress.' })
     return new Promise(resolve => {
