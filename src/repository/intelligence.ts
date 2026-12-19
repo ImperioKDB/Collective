@@ -133,7 +133,7 @@ export class FixtureIntelligence {
     writeFileSync(join(this.#home, 'empty-config'), '')
   }
 
-  #git(root: string, args: readonly string[], deadline: number) {
+  #git(root: string, args: readonly string[], deadline: number, input?: string) {
     const env = {
       PATH: process.env.PATH ?? '',
       ...(process.platform === 'win32' ? { SystemRoot: process.env.SystemRoot ?? 'C:\\Windows' } : {}),
@@ -146,7 +146,7 @@ export class FixtureIntelligence {
       '-c', 'core.hooksPath=' + join(this.#home, 'no-hooks'), '-c', 'core.autocrlf=false',
       '-c', 'commit.gpgSign=false', ...args], {
       cwd: root, env, encoding: 'utf8', timeout: Math.min(this.#profile === 'scale-2000' ? 10000 : 2000, remaining(deadline)),
-      maxBuffer: this.#gitBuffer, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'],
+      maxBuffer: this.#gitBuffer, windowsHide: true, input, stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'],
     })
   }
 
@@ -162,15 +162,18 @@ export class FixtureIntelligence {
     this.#git(root, ['init', '-q', '--template=', '--object-format=sha1', '-b', 'main'], deadline)
     for (const name of files.filter(n => n !== 'notes.txt'))
       writeFileSync(join(root, name), project + ' synthetic ' + name + '\n')
+    this.#git(root, ['add', '--', 'artifact.txt', 'package-lock.json', 'quality.txt', 'status.txt'], deadline)
     if (this.#profile === 'scale-2000') {
-      for (const name of scaleFiles) {
-        remaining(deadline)
-        writeFileSync(join(root, name), project + ' generated synthetic scale data\n', { flag:'wx' })
-      }
-      // This root was newly created by this object, never selected by the user.
-      this.#git(root, ['add', '--', '.'], deadline)
+      // The generated files all have identical contents within this new fixture.
+      // Stage their one blob in bulk, then materialize every distinct ordinary
+      // file via Git. No prebuilt tree, omitted writes, links or cached capture.
+      const blob = this.#git(root, ['hash-object','-w','--stdin'], deadline, project + ' generated synthetic scale data\n').trim()
+      requireThat(/^[0-9a-f]{40}$/.test(blob))
+      const index = scaleFiles.map(name => '100644 ' + blob + '\t' + name + '\0').join('')
+      this.#git(root, ['update-index','-z','--index-info'], deadline, index)
+      this.#git(root, ['checkout-index','--index','-z','--stdin'], deadline, scaleFiles.join('\0') + '\0')
       requireThat(records(this.#git(root, ['ls-files','-z'], deadline)).length === 2000)
-    } else this.#git(root, ['add', '--', 'artifact.txt', 'package-lock.json', 'quality.txt', 'status.txt'], deadline)
+    }
     this.#git(root, ['-c', 'user.name=Collective Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', 'synthetic baseline'], deadline)
     const f: Fixture = { project, root, rootIdentity: identity(statAt(root)),
       gitIdentity: identity(statAt(join(root, '.git'))), worktree: randomUUID(), grant: randomUUID() }
