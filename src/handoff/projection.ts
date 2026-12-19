@@ -34,6 +34,8 @@ export function projectHandoff(project: ProjectView, observation: Capture, check
   if (project.access !== 'available' || observation.kind === 'denied') {
     freshness = 'unavailable'
     reason = 'Fixture access unavailable.'
+  } else if (observation.kind === 'unknown' && observation.reason === 'artifact-missing') {
+    reason = 'Required synthetic artifact.txt is missing; keep affected criteria open.'
   } else if (recorded && observed && recorded.state !== 'unknown') {
     if (recorded.state !== 'clean' || observed.state !== 'clean' ||
         recorded.head !== observed.head || recorded.fingerprint !== observed.fingerprint) {
@@ -81,7 +83,9 @@ export function projectHandoff(project: ProjectView, observation: Capture, check
   if (freshness === 'unavailable') nextAction = 'Stop; fixture access is unavailable.'
   else if (objectives.some(o => o.tasks.some(t => t.ownership === 'uncertain' || t.ownership === 'active')))
     nextAction = 'Reconcile or confirm recorded ownership with the owner before taking work.'
-  else if (freshness !== 'match') nextAction = 'Refresh and reconcile source; obtain fresh evidence before acceptance.'
+  else if (freshness !== 'match') nextAction = observation.kind === 'unknown' && observation.reason === 'artifact-missing'
+    ? 'Pause for the missing synthetic artifact; request it from the owner and obtain fresh evidence.'
+    : 'Refresh and reconcile source; obtain fresh evidence before acceptance.'
   else if (target && (target.title === withheld || objectives[targetIndex].outcome === withheld ||
     objectives[targetIndex].exclusions === withheld || target.criteria.some(c => c.description === withheld)))
     nextAction = 'Ask the owner for approved context before acting on withheld task details.'

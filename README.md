@@ -1,4 +1,4 @@
-# Collective · P1.4
+# Collective · P1.5 release candidate
 
 Local-first project continuity for developers and founders. The current application is a **disposable-fixture workspace**, not a production system or an autonomous agent executor.
 
@@ -38,6 +38,12 @@ finally {
 ```
 
 Use the existing isolated Node 24 environment in that terminal. Do not paste the grant into chat, commit it, save it in client settings, or include it in screenshots. The client prints only the approved synthetic projection and comparison. Revoke the grant when finished. The dedicated stdio adapter exposes only `get_checkpoint` (optional bound checkpoint ID) and `compare_revision` (required bound checkpoint ID). It uses the existing grant-authenticated IPv4 loopback broker; it is not a remote MCP transport, and cannot open the database or repositories. The diagnostic stdio server still exposes zero tools. Markdown remains available without a connected MCP client. The receiving client may forward data to a provider, so use only the supplied local synthetic client in this milestone.
+
+## P1.5 release qualification
+
+See [the P1.5 protocol](docs/release/P1.5_PROTOCOL.md) for the exact evidence and comparison rules. Use the Windows qualification runner from a clean pinned branch with existing Node 24.24.0 dependencies. Fetch the candidate first, then manually disconnect external networking before running the script. It checks offline conditions, runs the full regression and browser suites, tests actual stale/missing handoff states, benchmarks the bounded two-project 2,000-file profile, and attempts a cache-only clean source-package build. No installer, real project admission or network deployment is authorized. All results remain NOT RUN until measured.
+
+The optional human comparative pilot uses the same pinned revision and generated cases only: `node test/release/pilot.ts plan`, then `node test/release/pilot.ts run RUN_ID` offline with three distinct human participants, followed by `node test/release/pilot.ts score RUN_ID`. It measures wall time, records human stopwatch time, preserves failed/incomplete trials and requires independent review. Do not share raw launch URLs or grant credentials. No real provider is involved.
 
 ## Verification
 

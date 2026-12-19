@@ -1,6 +1,7 @@
 import { Worker } from 'node:worker_threads'
 import type { Reply } from './contracts.ts'
 import type { ObserveReply } from '../handoff/contracts.ts'
+import type { FixtureProfile } from '../repository/intelligence.ts'
 type WorkerReply = Reply | ObserveReply
 
 type Pending = { resolve: (value: WorkerReply) => void; timer: ReturnType<typeof setTimeout> }
@@ -30,9 +31,12 @@ export class PortfolioBridge {
   #pending?: Pending
   #closed = false
   #failure: WorkerFailure = 'closed'
+  readonly #timeout: number
 
-  constructor() {
-    this.#worker = new Worker(new URL('./worker.ts', import.meta.url), { execArgv: [], env: workspaceEnvironment() })
+  constructor(profile: FixtureProfile = 'standard') {
+    if (profile !== 'standard' && profile !== 'scale-2000') throw Error('invalid fixture profile')
+    this.#timeout = profile === 'scale-2000' ? 120000 : 45000
+    this.#worker = new Worker(new URL('./worker.ts', import.meta.url), { execArgv: [], env: workspaceEnvironment(), workerData: { profile } })
     this.#worker.on('message', (reply: WorkerReply) => {
       const p = this.#pending
       if (!p) return
@@ -60,7 +64,7 @@ export class PortfolioBridge {
       const timer = setTimeout(() => {
         this.#fail('timeout')
         void this.#worker.terminate()
-      }, 45000)
+      }, this.#timeout)
       this.#pending = { resolve, timer }
       try { this.#worker.postMessage({ kind, action }) }
       catch { this.#fail('dispatch'); void this.#worker.terminate() }
@@ -71,7 +75,7 @@ export class PortfolioBridge {
     this.#fail('closed')
     try { this.#worker.postMessage({ kind: 'close' }) }
     catch { void this.#worker.terminate(); return }
-    const timer = setTimeout(() => { void this.#worker.terminate() }, 45000)
+    const timer = setTimeout(() => { void this.#worker.terminate() }, this.#timeout)
     timer.unref()
     this.#worker.once('exit', () => clearTimeout(timer))
   }
