@@ -1,3 +1,4 @@
+import { HandoffPanel, type HandoffRequest } from '../handoff/HandoffPanel.tsx'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import type { Action, EvidenceView, ObjectiveView, ProjectView, TaskView, Workspace as WorkspaceData } from './contracts.ts'
 
@@ -107,7 +108,7 @@ function TaskPanel({project,objective,task,busy,submit:onSubmit}:{project:Projec
   </section>
 }
 
-export function Portfolio({view,busy,submit}:{view:WorkspaceData;busy:boolean;submit:Submit}) {
+export function Portfolio({view,busy,submit,handoffRequest}:{view:WorkspaceData;busy:boolean;submit:Submit;handoffRequest:HandoffRequest}) {
   const [selected,setSelected]=useState<string>(''),[filter,setFilter]=useState('all')
   const [objectives,setObjectives]=useState<Record<string,string>>({}),[tasks,setTasks]=useState<Record<string,string>>({})
   const [drafts,setDrafts]=useState<Record<string,Draft>>({}),[edit,setEdit]=useState<string>('')
@@ -128,7 +129,7 @@ export function Portfolio({view,busy,submit}:{view:WorkspaceData;busy:boolean;su
       <div><span>Need attention</span><b>{attention}</b><small>Based on recorded next action</small></div>
       <div><span>Accepted tasks</span><b>{count.filter(t=>t.state==='done').length}<small> / {count.length}</small></b><small>Not an activity score</small></div>
     </div>
-    <p className="scope-note">Training workspace. Use synthetic text only. Records persist across page reloads within this process; ending the session removes its disposable data. No real repositories, external agents or export.</p>
+    <p className="scope-note">Training workspace. Use synthetic text only. Records persist across page reloads within this process; ending the session removes its disposable data. No real repositories or external agents. Only explicitly reviewed fixture handoffs may be exported.</p>
     <div className="portfolio-layout">
       <aside className="project-rail" aria-label="Projects">
         <div className="line"><h2>Projects</h2><span className="micro muted">{filtered.length} shown</span></div>
@@ -149,6 +150,7 @@ export function Portfolio({view,busy,submit}:{view:WorkspaceData;busy:boolean;su
             {project.access==='available'&&<><label className="check-label"><input type="checkbox" checked={revoke} onChange={e=>setRevoke(e.target.checked)} disabled={busy}/>Confirm revocation for this fixture</label><button className="secondary danger" disabled={busy||!revoke} onClick={async()=>{if(await submit({kind:'revoke',project:project.id,expected:project.version,confirmed:true}))setRevoke(false)}}>Revoke fixture access</button></>}
           </details>
         </section>
+        <HandoffPanel key={project.id+':'+project.version+':'+project.access} project={project} busy={busy} request={handoffRequest}/>
         {edit===project.id&&project.access==='available'&&<PlanEditor project={project} draft={drafts[project.id]??blank()} change={d=>setDrafts(old=>({...old,[project.id]:d}))} submit={submit} busy={busy} close={closeEditor}/>}
         {objective?<section className="panel objective" aria-labelledby="objective-title">
           <span className="eyebrow">OBJECTIVE & TASKS</span><h3 id="objective-title">{objective.outcome}</h3>
