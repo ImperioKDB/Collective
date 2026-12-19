@@ -36,6 +36,12 @@ export class HandoffBroker {
     this.#log('handoff revoke: complete')
     return { ok:true, revoked:true }
   }
+  revokeProject(project: unknown) {
+    if (this.#preview?.projection.project === project) {
+      this.#preview = undefined
+      this.revoke()
+    }
+  }
   close() {
     this.#closed = true
     this.#preview = undefined
