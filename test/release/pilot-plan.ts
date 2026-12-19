@@ -13,9 +13,10 @@ export const methods=['manual','markdown','mcp','free-template'] as const
 export type Method=typeof methods[number]
 export const decisions=[...cases.map(c=>c.expected),'other-or-incorrect'] as const
 export function schedule(){
-  return cases.flatMap((c,i)=>Array.from({length:4},(_,j)=>({
-    trial:i*4+j+1,caseId:c.id,project:c.project,method:methods[(j+i)%4],variant:j+1,
-  })))
+  return Array.from({length:4},(_,round)=>Array.from({length:5},(_,i)=>{
+    const index=(i+round)%cases.length,c=cases[index]
+    return {trial:round*5+i+1,caseId:c.id,project:c.project,method:methods[(round+index)%4],variant:round+1}
+  })).flat()
 }
 export type PlannedTrial=ReturnType<typeof schedule>[number]
 const alias=z.string().regex(/^[a-zA-Z0-9_-]{1,30}$/)
