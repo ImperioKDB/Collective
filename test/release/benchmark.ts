@@ -14,7 +14,7 @@ function treeBytes(){
   // Local CIM query returns numeric process relationships and working set only.
   // No command lines, account identities, environment values or names are retained.
   const raw=execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',
-    '$ErrorActionPreference="Stop"; Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,WorkingSetSize | ConvertTo-Json -Compress'],
+    '$ErrorActionPreference="Stop"; Get-CimInstance Win32_Process | Where-Object {$_.ProcessId -ne $PID} | Select-Object ProcessId,ParentProcessId,WorkingSetSize | ConvertTo-Json -Compress'],
     {encoding:'utf8',timeout:15000,maxBuffer:4*1024*1024,windowsHide:true})
   const value:unknown=JSON.parse(raw)
   const rows=(Array.isArray(value)?value:[value]) as ProcessRow[]
@@ -59,6 +59,7 @@ async function stop(child:ChildProcess){
   if(!await exited){child.kill();throw Error('Graceful app cleanup failed')}
 }
 async function trial(profile:FixtureProfile):Promise<Trial>{
+  let stage='browser startup'
   const browser=await chromium.launch(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{channel:'msedge'})
   let child:ChildProcess|undefined
   try{
@@ -72,7 +73,9 @@ async function trial(profile:FixtureProfile):Promise<Trial>{
     const page=await context.newPage()
     const errors:string[]=[]
     page.on('pageerror',()=>errors.push('page error'))
+    stage='baseline memory'
     const baselineBytes=await idleSample()
+    stage='cold launch'
     const started=performance.now()
     child=fork(fileURLToPath(new URL('./serve.ts',import.meta.url)),[profile],
       {execArgv:[],env:workspaceEnvironment(),stdio:['ignore','ignore','ignore','ipc']})
@@ -85,6 +88,7 @@ async function trial(profile:FixtureProfile):Promise<Trial>{
     await page.getByRole('heading',{name:'Reconcile interrupted review',exact:true}).waitFor({timeout:150000})
     assert.equal(await page.getByRole('button',{name:'Refresh evidence',exact:true}).isEnabled(),true)
     const coldMs=performance.now()-started
+    stage='idle memory'
     const idleBytes=await idleSample()
     const incrementalBytes=idleBytes-baselineBytes
     const read=()=>page.evaluate(async()=>{
@@ -95,6 +99,7 @@ async function trial(profile:FixtureProfile):Promise<Trial>{
       if(!value.ok)throw Error('Cached workspace unavailable')
       return {elapsed:performance.now()-before,view:value.view as Workspace}
     })
+    stage='cached reads'
     const warmReadsMs:number[]=[]
     let workspace:Workspace|undefined
     for(let i=0;i<20;i++){
@@ -106,6 +111,7 @@ async function trial(profile:FixtureProfile):Promise<Trial>{
       warmReadsMs.push(readResult.elapsed)
     }
     // Fresh checks are distinct from cached reads and are not used to improve C10 p95.
+    stage='fresh checks'
     const freshChecksMs:number[]=[]
     for(const project of workspace!.projects){
       const result=await page.evaluate(async p=>{
@@ -124,10 +130,11 @@ async function trial(profile:FixtureProfile):Promise<Trial>{
     }
     assert.deepEqual(outside,[])
     assert.deepEqual(errors,[])
+    stage='session end'
     await page.getByRole('button',{name:'End session'}).click()
     await page.getByRole('heading',{name:'Session ended.'}).waitFor()
     return {coldMs,baselineBytes,idleBytes,incrementalBytes,warmReadsMs,cachedP95Ms:percentile95(warmReadsMs),freshChecksMs}
-  }finally{
+  }catch{throw Error('C10 incomplete: '+stage)}finally{
     try{if(child)await stop(child)}finally{await browser.close()}
   }
 }
@@ -140,8 +147,9 @@ for(const profile of ['standard','scale-2000','scale-2000','scale-2000'] as cons
     const metrics=await trial(profile)
     const row={profile,run,status:performancePass(metrics)?'PASS' as const:'FAIL' as const,metrics}
     results.push(row);console.log(JSON.stringify(row))
-  }catch{
-    const row={profile,run,status:'NOT RUN' as const,reason:'Trial incomplete; inspect local runtime, browser, fixture limits or CIM availability.'}
+  }catch(e){
+    const reason=e instanceof Error&&/^C10 incomplete: (baseline memory|cold launch|idle memory|cached reads|fresh checks|session end)$/.test(e.message)?e.message:'Trial incomplete: browser startup or cleanup.'
+    const row={profile,run,status:'FAIL' as const,reason}
     results.push(row);console.log(JSON.stringify(row))
   }
 }
