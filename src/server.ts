@@ -50,7 +50,13 @@ export async function start(ttl=30*60_000){
     res.setHeader('X-Content-Type-Options','nosniff')
     res.setHeader('Cache-Control','no-store')
     res.setHeader('Referrer-Policy','no-referrer')
-    function json(code:number,value:unknown={}){if(!res.destroyed&&!res.writableEnded){res.writeHead(code,{'Content-Type':'application/json'});res.end(JSON.stringify(value))}}
+    const audited=['/handoff/preview','/handoff/export','/handoff/grant','/handoff/revoke','/handoff/read'].find(route=>req.url===route)
+    function json(code:number,value:unknown={}){
+      if(!res.destroyed&&!res.writableEnded){
+        if(audited)console.error('handoff '+audited.slice('/handoff/'.length)+': HTTP '+code)
+        res.writeHead(code,{'Content-Type':'application/json'});res.end(JSON.stringify(value))
+      }
+    }
     if('http://'+req.headers.host!==origin||req.headers.origin&&req.headers.origin!==origin)return json(403)
     const path=req.url??''
     const file=files.get(path)
