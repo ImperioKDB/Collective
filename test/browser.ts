@@ -2,10 +2,11 @@ import { chromium, type Page } from 'playwright-core'
 import { AxeBuilder } from '@axe-core/playwright'
 import { start } from '../src/server.ts'
 import assert from 'node:assert/strict'
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-const screenshotDir=process.env.COLLECTIVE_P13_SCREENSHOTS
+const screenshotDir=process.env.COLLECTIVE_P14_SCREENSHOTS??process.env.COLLECTIVE_P13_SCREENSHOTS
+const screenshotPrefix=process.env.COLLECTIVE_P14_SCREENSHOTS?'p14':'p13'
 if(screenshotDir)mkdirSync(screenshotDir,{recursive:true})
 const browser=await chromium.launch(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{channel:'msedge'})
 async function inspect(page:Page, width:number, label:string){
@@ -28,7 +29,7 @@ async function inspect(page:Page, width:number, label:string){
   }
   const results=await new AxeBuilder({page}).analyze()
   assert.deepEqual(results.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})),[],label+' '+width)
-  if(screenshotDir)await page.screenshot({path:join(screenshotDir,'p13-'+width+'-'+label+'.png'),fullPage:true,animations:'disabled'})
+  if(screenshotDir)await page.screenshot({path:join(screenshotDir,screenshotPrefix+'-'+width+'-'+label+'.png'),fullPage:true,animations:'disabled'})
 }
 try{
   for(const width of [360,768,1440]){
@@ -53,6 +54,35 @@ try{
       await page.getByRole('heading',{name:'Dashboard',exact:true}).waitFor()
       await page.getByRole('heading',{name:'Reconcile interrupted review',exact:true}).waitFor()
       await inspect(page,width,'portfolio')
+      const handoff=page.getByRole('region',{name:'Project handoff'})
+      await handoff.getByRole('button',{name:'Prepare handoff preview'}).click()
+      await handoff.getByRole('heading',{name:'Recipient preview'}).waitFor()
+      await page.waitForFunction(()=>document.activeElement?.textContent==='Recipient preview')
+      const markdown=await handoff.getByLabel('Exact Markdown file and canonical MCP data').inputValue()
+      assert.match(markdown,/dashboard-v\d+/)
+      assert.equal(markdown.includes('waitlist'),false)
+      assert.equal(await handoff.getByRole('button',{name:'Download Markdown'}).isDisabled(),true)
+      assert.equal(await handoff.getByRole('button',{name:'Issue local MCP grant'}).isDisabled(),true)
+      await handoff.getByLabel('I reviewed the exact permitted fixture data.').check()
+      assert.equal(await handoff.getByRole('button',{name:'Issue local MCP grant'}).isDisabled(),true)
+      const downloadPromise=page.waitForEvent('download')
+      await handoff.getByRole('button',{name:'Download Markdown'}).click()
+      const download=await downloadPromise
+      assert.match(download.suggestedFilename(),/^collective-dashboard-v\d+\.md$/)
+      const downloaded=await download.path()
+      assert.ok(downloaded)
+      assert.equal(readFileSync(downloaded,'utf8'),markdown)
+      await handoff.getByLabel('I authorize a local synthetic MCP client to read this checkpoint for up to two minutes.').check()
+      await handoff.getByRole('button',{name:'Issue local MCP grant'}).click()
+      const credential=handoff.getByLabel('Temporary grant credential')
+      await credential.waitFor()
+      assert.equal(await credential.getAttribute('type'),'password')
+      // Do not capture or print a credential, including a masked grant field.
+      await handoff.getByRole('button',{name:'Revoke local MCP grant'}).click()
+      await credential.waitFor({state:'hidden'})
+      await handoff.getByText('MCP grant revoked. Markdown preview remains available until expiry.',{exact:true}).waitFor()
+      assert.equal(await handoff.getByLabel('Exact Markdown file and canonical MCP data').inputValue(),markdown)
+      await inspect(page,width,'handoff')
       // Skip link and keyboard navigation, with the launch secret already stripped.
       await page.getByRole('link',{name:'Skip to main content'}).focus()
       await page.keyboard.press('Enter')
@@ -128,6 +158,7 @@ try{
         await page.getByText('Access revoked. Recorded history is read-only.',{exact:true}).waitFor()
         assert.equal(await page.getByRole('button',{name:'Refresh evidence'}).isDisabled(),true)
         assert.equal(await page.getByRole('button',{name:'New objective'}).isDisabled(),true)
+        assert.equal(await page.getByRole('button',{name:'Prepare handoff preview'}).isDisabled(),true)
         assert.equal(await page.locator('.task-list').getByText('Fixture access revoked; no further task actions permitted.',{exact:true}).count(),3)
         assert.equal(await page.locator('.task-detail').getByText('Fixture access revoked; no further task actions permitted.',{exact:true}).count(),1)
         assert.equal(await page.getByText('Refresh before relying on it.',{exact:false}).count(),0)

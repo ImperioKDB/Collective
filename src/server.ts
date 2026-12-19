@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { probe } from './probes.ts'
 import { PortfolioBridge } from './portfolio/bridge.ts'
+import { HandoffBroker } from './handoff/broker.ts'
 
 const BODY_LIMIT = 32 * 1024
 async function readAction(req: IncomingMessage, size: number): Promise<unknown> {
@@ -33,10 +34,15 @@ export async function start(ttl=30*60_000){
   let bootstrap=token(),session='',csrf='',origin='',expires=0,running=false
   let bridge: PortfolioBridge | undefined
   let expiry: ReturnType<typeof setTimeout> | undefined
+  const handoff=new HandoffBroker(input=>{
+    bridge??=new PortfolioBridge()
+    return bridge.request('observe',input)
+  })
   const deadline=Date.now()+120_000
   const end = () => {
     session='';csrf='';bootstrap=''
     if(expiry)clearTimeout(expiry)
+    handoff.close()
     bridge?.close()
   }
   const server=createServer({requestTimeout:15000,headersTimeout:10000},async(req,res)=>{
@@ -44,16 +50,46 @@ export async function start(ttl=30*60_000){
     res.setHeader('X-Content-Type-Options','nosniff')
     res.setHeader('Cache-Control','no-store')
     res.setHeader('Referrer-Policy','no-referrer')
-    function json(code:number,value:unknown={}){if(!res.destroyed&&!res.writableEnded){res.writeHead(code,{'Content-Type':'application/json'});res.end(JSON.stringify(value))}}
+    const audited=['/handoff/preview','/handoff/export','/handoff/grant','/handoff/revoke','/handoff/read'].find(route=>req.url===route)
+    function json(code:number,value:unknown={}){
+      if(!res.destroyed&&!res.writableEnded){
+        if(audited)console.error('handoff '+audited.slice('/handoff/'.length)+': HTTP '+code)
+        res.writeHead(code,{'Content-Type':'application/json'});res.end(JSON.stringify(value))
+      }
+    }
     if('http://'+req.headers.host!==origin||req.headers.origin&&req.headers.origin!==origin)return json(403)
     const path=req.url??''
     const file=files.get(path)
     if(file&&req.method==='GET'){res.writeHead(200,{'Content-Type':file[0]});res.end(file[1]);return}
-    if(req.method!=='POST'||req.headers.origin!==origin||req.headers['transfer-encoding'])return json(403)
+    // MCP remains stdio-only. This is a narrow, grant-authenticated broker
+    // on the existing loopback listener, not a network MCP transport.
+    const scopedRead=path==='/handoff/read'
+    if(req.method!=='POST'||req.headers['transfer-encoding']||
+      (scopedRead ? req.headers.origin!==undefined||req.headers.cookie!==undefined : req.headers.origin!==origin))return json(403)
     const length=Number(req.headers['content-length']??0)
     if(!Number.isSafeInteger(length)||length<0)return json(400)
     const action=path==='/portfolio/action'
-    if(!action&&length!==0)return json(403)
+    const handoffBody=path==='/handoff/preview'||path==='/handoff/export'||path==='/handoff/grant'
+    const body=action||handoffBody||scopedRead
+    if(!body&&length!==0)return json(403)
+    if(scopedRead){
+      const grant=req.headers['x-handoff-grant']
+      if(!session||Date.now()>=expires||!handoff.permits(grant))return json(403,{ok:false,message:'Handoff grant unavailable.'})
+      if(length<1||length>4096||req.headers['content-type']!=='application/json'){
+        res.setHeader('Connection','close')
+        return json(length>4096?413:400,{ok:false,message:'Invalid handoff request.'})
+      }
+      if(running)return json(409,{ok:false,message:'Another local request is in progress.'})
+      running=true
+      try{
+        const payload=await readAction(req,length)
+        if(!session||Date.now()>=expires||!handoff.permits(grant))return json(403,{ok:false,message:'Handoff grant unavailable.'})
+        const reply=await handoff.read(grant,payload)
+        if(!session||Date.now()>=expires||!handoff.permits(grant))return json(403,{ok:false,message:'Handoff grant unavailable.'})
+        return json(reply.ok?200:reply.status,reply)
+      }catch{return json(400,{ok:false,message:'Invalid or unavailable handoff request.'})}
+      finally{running=false}
+    }
     const cookie='collective_'+origin.split(':').pop()
     if(path==='/session'&&bootstrap&&Date.now()<deadline&&req.headers['x-launch']===bootstrap){
       bootstrap='';session=token();csrf=token();expires=Date.now()+ttl
@@ -64,10 +100,11 @@ export async function start(ttl=30*60_000){
     const authorized=()=>!!session&&Date.now()<expires&&!!req.headers.cookie?.split(/;\s*/).includes(cookie+'='+session)&&req.headers['x-csrf']===csrf
     if(!authorized())return json(403)
     if(path==='/end'){end();res.setHeader('Set-Cookie',cookie+'=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0');return json(200)}
-    if(path!=='/check'&&path!=='/portfolio'&&!action)return json(404)
-    if(action&&(length<1||length>BODY_LIMIT||req.headers['content-type']!=='application/json')){
+    if(path==='/handoff/revoke')return json(200,handoff.revoke())
+    if(path!=='/check'&&path!=='/portfolio'&&!action&&!handoffBody)return json(404)
+    if(body&&(length<1||length>(handoffBody?4096:BODY_LIMIT)||req.headers['content-type']!=='application/json')){
       res.setHeader('Connection','close')
-      return json(length>BODY_LIMIT?413:400,{ok:false,message:'Invalid workspace request.'})
+      return json(length>(handoffBody?4096:BODY_LIMIT)?413:400,{ok:false,message:'Invalid workspace request.'})
     }
     if(running)return json(409,{ok:false,message:'Another local request is in progress.'})
     running=true
@@ -78,12 +115,20 @@ export async function start(ttl=30*60_000){
         return json(200,result)
       }
       let payload:unknown
-      if(action){
+      if(body){
         try{payload=await readAction(req,length)}catch{return json(400,{ok:false,message:'Invalid workspace request.'})}
       }
       if(!authorized())return json(403)
+      if(handoffBody){
+        const reply=path==='/handoff/preview'?await handoff.preview(payload,expires):
+          await handoff.share(path==='/handoff/export'?'export':'grant',payload,origin,expires)
+        if(!authorized())return json(403)
+        return json(reply.ok?200:reply.status,reply)
+      }
       bridge??=new PortfolioBridge()
       const reply=await bridge.request(action?'action':'view',payload)
+      if(reply.ok&&action&&typeof payload==='object'&&payload!==null&&'kind' in payload&&payload.kind==='revoke'&&'project' in payload)
+        handoff.revokeProject(payload.project)
       if(!authorized())return json(403)
       return json(reply.ok?200:reply.status,reply)
     }catch{json(500,{ok:false,message:'Local request unavailable. Retry or restart Collective.'})}

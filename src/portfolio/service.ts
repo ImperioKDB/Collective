@@ -5,6 +5,8 @@ import { join } from 'node:path'
 import { MemoryStore } from '../memory/store.ts'
 import { status, verdict, type Input } from '../memory/domain.ts'
 import { FixtureIntelligence } from '../repository/intelligence.ts'
+import { projectHandoff } from '../handoff/projection.ts'
+import { observeSchema, type ObserveReply } from '../handoff/contracts.ts'
 import { actionSchema, type Action, type ProjectId, type ProjectView, type Reply, type Workspace, type HistoryView, type TaskView } from './contracts.ts'
 
 const ids = ['dashboard', 'waitlist'] as const
@@ -32,14 +34,16 @@ export class PortfolioService {
   #root = mkdtempSync(join(tmpdir(), 'collective-portfolio-'))
   #path = join(this.#root, 'memory.sqlite')
   #store = new MemoryStore(this.#path)
-  #intel = new FixtureIntelligence()
+  #intel: FixtureIntelligence
   #fixtures = new Map<ProjectId, ReturnType<FixtureIntelligence['create']>>()
   #revoked = new Set<ProjectId>()
   #busy = false
 
-  static async create() {
+  constructor(intel = new FixtureIntelligence()) { this.#intel = intel }
+
+  static async create(intel?: FixtureIntelligence) {
     let service: PortfolioService
-    try { service = new PortfolioService() }
+    try { service = new PortfolioService(intel) }
     catch (e) { throw new WorkspaceSetupError('local-resources', e) }
     try { await service.#seed(); return service }
     catch (e) {
@@ -155,6 +159,34 @@ export class PortfolioService {
           { state: 'done', label: 'No unfinished tasks. Review recorded outcomes.' } }
     }).sort((a, b) => a.priority - b.priority || a.id.localeCompare(b.id))
     return { projects, scope: 'disposable-fixtures' }
+  }
+
+  // Read-only owner-side handoff observation. The worker retains all authority;
+  // the bridge and client never receive fixture roots, grants or memory rows.
+  async observe(raw: unknown): Promise<ObserveReply> {
+    const parsed = observeSchema.safeParse(raw)
+    if (!parsed.success) return { ok:false, status:400, message:'Invalid checkpoint request.' }
+    if (this.#busy) return { ok:false, status:409, reason:'unavailable', message:'Another local action is in progress.' }
+    this.#busy = true
+    try {
+      const { project, expected } = parsed.data
+      const row = this.#store.read(project)
+      const fixture = this.#fixtures.get(project)
+      if (!row || !fixture || this.#revoked.has(project))
+        return { ok:false, status:409, reason:'unavailable', message:'Fixture access unavailable.' }
+      if (row.version !== expected)
+        return { ok:false, status:409, reason:'changed', message:'Checkpoint changed. Prepare a new preview.' }
+      const observation = await this.#intel.capture(project, fixture.grant, standard)
+      if (observation.kind === 'denied' || this.#revoked.has(project))
+        return { ok:false, status:409, reason:'unavailable', message:'Fixture access unavailable.' }
+      if (this.#store.read(project)?.version !== expected)
+        return { ok:false, status:409, reason:'changed', message:'Checkpoint changed. Prepare a new preview.' }
+      const view = this.view().projects.find(p => p.id === project)
+      if (!view) return { ok:false, status:409, reason:'unavailable', message:'Checkpoint unavailable.' }
+      return { ok:true, projection:projectHandoff(view, observation, new Date().toISOString()) }
+    } catch {
+      return { ok:false, status:500, reason:'unavailable', message:'Handoff observation unavailable.' }
+    } finally { this.#busy = false }
   }
 
   async execute(raw: unknown): Promise<Reply> {
