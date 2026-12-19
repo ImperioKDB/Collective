@@ -33,7 +33,7 @@ function Run-Check([string]$Name,[string]$Executable,[string[]]$Arguments) {
 function Dist-Digest([string]$Directory) {
   $base=(Resolve-Path $Directory).Path
   $items=@(Get-ChildItem -LiteralPath $base -Recurse -File | Sort-Object FullName | ForEach-Object {
-    $relative=$_.FullName.Substring($base.Length).TrimStart([char]92,[char]47).Replace('\','/')
+    $relative=$_.FullName.Substring($base.Length).TrimStart([char[]]@([char]92,[char]47)).Replace('\','/')
     $relative+':'+(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash
   })
   if(!$items.Count){throw 'Missing build output.'}
@@ -68,10 +68,12 @@ try {
     'USERPROFILE','HOMEDRIVE','HOMEPATH','ProgramFiles','ProgramFiles(x86)','ProgramW6432','ComSpec',
     'PATHEXT','OS','PROCESSOR_ARCHITECTURE','PROCESSOR_IDENTIFIER','NUMBER_OF_PROCESSORS','PSModulePath','CHROME_PATH')
   foreach($name in $priorEnv.Keys){if($allowed -notcontains $name){[Environment]::SetEnvironmentVariable($name,$null,'Process')}}
-  $empty=Join-Path $evidence 'empty-npmrc'
-  [IO.File]::WriteAllText($empty,'')
-  $env:NPM_CONFIG_USERCONFIG=$empty
-  $env:NPM_CONFIG_GLOBALCONFIG=$empty
+  $emptyUser=Join-Path $evidence 'empty-user-npmrc'
+  $emptyGlobal=Join-Path $evidence 'empty-global-npmrc'
+  [IO.File]::WriteAllText($emptyUser,'')
+  [IO.File]::WriteAllText($emptyGlobal,'')
+  $env:NPM_CONFIG_USERCONFIG=$emptyUser
+  $env:NPM_CONFIG_GLOBALCONFIG=$emptyGlobal
   $env:NPM_CONFIG_OFFLINE='true'
   $env:NPM_CONFIG_AUDIT='false'
   $env:NPM_CONFIG_FUND='false'
