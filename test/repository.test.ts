@@ -2,7 +2,7 @@ import { test, type TestContext } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { appendFileSync, lstatSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
+import { appendFileSync, linkSync, lstatSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { FixtureIntelligence, type Capture, type Observation, type Checkpoint, type ResumeInputs } from '../src/repository/intelligence.ts'
@@ -279,4 +279,46 @@ test('C04 incomplete observation invalidates accepted memory without inventing a
   assert.equal(store.read(a.project)?.data.source?.state, 'unknown')
   intel.revoke(a.project, a.grant)
   assert.deepEqual(await intel.refreshForMemory(a.project, a.grant, base), { kind: 'denied', reason: 'scope' })
+})
+
+test('C04 optimized capture preserves the exact legacy fingerprint inputs', async t => {
+  const { a, capture } = setup(t)
+  const legacyRecords = (s: string) => s === '' ? [] : s.slice(0, -1).split('\0')
+  async function check() {
+    const current = observed(await capture())
+    const stages = legacyRecords(git(a.root, 'ls-files', '--stage', '-z'))
+    const flags = legacyRecords(git(a.root, 'ls-files', '-v', '-z'))
+    const changes = legacyRecords(git(a.root, 'status', '--porcelain=v1', '-z', '--untracked-files=all', '--no-renames'))
+    const digests = readdirSync(a.root).sort().filter(n=>n!=='.git').map(n=>[n,digest(readFileSync(join(a.root,n)))])
+    const expected = digest(JSON.stringify([a.project,a.worktree,'standard-1',current.source.head,stages,flags,changes,digests]))
+    assert.equal(current.source.fingerprint,expected)
+    assert.equal(current.source.state,changes.length?'dirty':'clean')
+  }
+  await check()
+  writeFileSync(join(a.root,'status.txt'),'synthetic staged change\n')
+  git(a.root,'add','--','status.txt')
+  writeFileSync(join(a.root,'status.txt'),'synthetic unstaged change\n')
+  writeFileSync(join(a.root,'notes.txt'),'synthetic untracked note\n')
+  await check()
+})
+
+test('C06 optimized snapshots reject hidden index flags, hard links and same-byte replacement', async t => {
+  const { a, capture } = setup(t)
+  const baseline = observed(await capture())
+  for(const flag of ['assume-unchanged','skip-worktree']){
+    git(a.root,'update-index','--'+flag,'--','status.txt')
+    assert.deepEqual(await capture(),{kind:'unknown',reason:'unsupported'})
+    git(a.root,'update-index','--no-'+flag,'--','status.txt')
+    assert.equal(observed(await capture()).source.fingerprint,baseline.source.fingerprint)
+  }
+  const notes=join(a.root,'notes.txt')
+  linkSync(join(a.root,'artifact.txt'),notes)
+  assert.deepEqual(await capture(),{kind:'unknown',reason:'unsupported'})
+  unlinkSync(notes)
+  const statusPath=join(a.root,'status.txt'),sameBytes=readFileSync(statusPath)
+  const pending=capture()
+  renameSync(statusPath,join(dirname(a.root),'retained-status.txt'))
+  writeFileSync(statusPath,sameBytes)
+  assert.deepEqual(await pending,{kind:'unknown',reason:'changed-during-scan'})
+  assert.equal(observed(await capture()).source.fingerprint,baseline.source.fingerprint)
 })
