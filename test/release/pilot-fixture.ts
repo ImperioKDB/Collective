@@ -86,6 +86,8 @@ export async function createPilotFixture(trial:PlannedTrial){
           if(kind==='view')return {ok:true,view:service.view(),notice:''}
           // Pilot has no authority to modify records. Read-only handoffs only.
           if(kind==='action')return {ok:false,status:409,message:'Pilot is read-only; record the proposed next action separately.'}
+          if(!action||typeof action!=='object'||!('project' in action)||action.project!==selected.id)
+            return {ok:false,status:403,message:'Pilot selected fixture only.'}
           observations++
           return await service.observe(action)
         }finally{busy=false;if(closing)close()}
