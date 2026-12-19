@@ -3,11 +3,11 @@
 | Field | Value |
 |---|---|
 | Document ID | DOC-STATE |
-| Last updated | 2026-12-18 |
+| Last updated | 2026-12-19 |
 | Phase | Phase 1 — Personal continuity |
-| Current task | P1.3 — Portfolio and Recovery UI (disposable fixtures) |
-| Status | P1.3 accepted by founder; P1.4 authorized on separate stacked branch |
-| Review branch | feat/p1-3-portfolio-recovery-ui |
+| Current task | P1.4 — Markdown and MCP integration (disposable fixtures) |
+| Status | P1.3 accepted; P1.4 handoff candidate implemented, Windows runtime and visual qualification pending |
+| Review branch | feat/p1-4-handoff-integration |
 | Historical baseline | 42eef11f2ad238d4a51acdeb9eb7789dc5638c84 (main as inspected) |
 
 Update this file after every task. A task completes only after deliverables, actual validation and founder approval. This review branch does not change main or authorize implementation.
@@ -79,7 +79,7 @@ Official guidance supports examining a local Codex workflow, optional ChatGPT pl
 |---|---|---|
 | DOC-CLAUDE | CLAUDE.md | R0.1 approved · engineering instructions |
 | DOC-BRIEF | docs/PROJECT_BRIEF.md | R0.1 approved · product overview |
-| DOC-STATE | docs/PROJECT_STATE.md | P1.3 · status and decisions |
+| DOC-STATE | docs/PROJECT_STATE.md | P1.4 · status and decisions |
 | DOC-PRS | docs/PRODUCT_REQUIREMENTS.md | R0.1 approved · new requirements and verbatim historical appendix |
 | DOC-P0.2.1-FEASIBILITY | docs/architecture/P0.2.1_ZERO_COST_STACK_FEASIBILITY.md | Historical report; unchanged |
 | DOC-R0.2 | docs/architecture/R0.2_INTELLIGENCE_INTEGRATION.md | Research approved |
@@ -134,3 +134,5 @@ Official guidance supports examining a local Codex workflow, optional ChatGPT pl
 - 2026-12-18: Founder supplied corrective Windows qualification output at exact revision `ca895044a135eaa4b73a0d61cd93f689d483beaa`. Build 209 ms; focused portfolio tests 4/4; full suite 40/40 (36655.7443 ms), no failures/skips; memory restore zero gaps. Browser 158.0.4370.45, 360/768/1440px first workspace 3919/3680/3650 ms; three journeys passed with zero axe violations, external application requests or page errors. Worktree clean. Revised geometry and revoked-state assertions passed, and previously inspected 12 revised screenshots show the corrected layout/guidance. Founder-reported runtime evidence reviewed, not independently executed; GitHub comparison confirms subsequent changes were documentation only. See [corrective Windows qualification](../task.md#p13-corrective-windows-qualification--18-december-2026). No source changes needed based on these results. Targeted live manual keyboard/accessibility review and founder acceptance remain pending; no full WCAG AA, C10 or release readiness claim. No merges, deployments, private repository access or additional service spend. P1.4 remains unauthorized.
 
 - 2026-12-19: Founder confirmed all seven targeted manual keyboard checks passed and explicitly accepted P1.3. The corrective 40/40 automated results and 12/12 screenshot review remain associated with tested revision ca895044a135eaa4b73a0d61cd93f689d483beaa. Manual evidence is founder-reported, not a full WCAG 2.2 AA audit. Founder authorized P1.4 Markdown and MCP implementation and qualification, disposable fixtures only, ₦0 additional spend, no merges, deployments or private repository access. P1.4 proceeds on feat/p1-4-handoff-integration; P1.3 source remains unchanged.
+
+- 2026-12-19: P1.4 implementation/test candidate `a2fee02a108a1ef807efd2bc2fb821529fc69727` on `feat/p1-4-handoff-integration`. Versioned allowlisted projection used by exact recipient preview, approved local Markdown download and two read-only stdio MCP tools. Single-project/checkpoint grant expires within two minutes; explicit, project and session revocation fence future reads. Source revalidation denies outdated previews; stale/unknown criteria cannot be presented as current passes. Arbitrary free text and raw evidence withheld. Existing worker owns repository and memory authority; loopback broker only, no remote MCP transport. Four new Node tests and three-width browser journeys committed; 44 expected, NOT RUN by assistant. See [P1.4 qualification plan](../task.md#p14-implementation-and-qualification--19-december-2026). README describes the optional synthetic client. Next action: exact-head Windows build, focused/full tests, memory and browser verification, new handoff visual/keyboard review. No changes to P1.3 qualified branch source, new dependencies, merges, deployments, private repository access or additional service spend. P1.5 and real project/provider access remain unauthorized.
