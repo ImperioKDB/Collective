@@ -15,7 +15,7 @@ const allowedText = new Set([
   'Record the review outcome',
 ])
 const withheld = '[Local text withheld; ask the owner for approved context]'
-const safeText = (value: string) => allowedText.has(value) ? value : withheld
+const safeText = (value: string, seed: boolean) => seed && allowedText.has(value) ? value : withheld
 const states = ['blocked', 'awaiting_approval', 'in_review', 'running', 'ready', 'pending', 'done']
 const verdicts = ['pass', 'fail', 'unverified']
 const timestamp = (value: string | undefined) =>
@@ -28,7 +28,7 @@ function safeSource(value: Source | undefined) {
 export type Freshness = 'match' | 'changed' | 'unknown' | 'unavailable'
 export function projectHandoff(project: ProjectView, observation: Capture, checkedAt: string) {
   const recorded = safeSource(project.source)
-  const observed = observation.kind === 'observed' ? safeSource(observation.source) : null
+  const observed = observation.kind === 'observed' && observation.project === project.id ? safeSource(observation.source) : null
   let freshness: Freshness = 'unknown'
   let reason = 'Source observation incomplete; refresh the saved record.'
   if (project.access !== 'available' || observation.kind === 'denied') {
@@ -46,13 +46,13 @@ export function projectHandoff(project: ProjectView, observation: Capture, check
   }
   const objectives = project.objectives.map((objective, oi) => ({
     ref: 'objective-' + (oi + 1),
-    outcome: safeText(objective.outcome),
-    exclusions: safeText(objective.exclusions),
+    outcome: safeText(objective.outcome, objective.id === 'continuity'),
+    exclusions: safeText(objective.exclusions, objective.id === 'continuity'),
     qualityStandard: objective.standard === 'standard-1' ? 'standard-1' : 'Unrecognized standard; review required',
     designReference: 'Not supplied; do not infer design acceptance',
     tasks: objective.tasks.map((task, ti) => ({
       ref: 'task-' + (ti + 1),
-      title: safeText(task.title),
+      title: safeText(task.title, objective.id === 'continuity'),
       dependencies: task.needs.map(id => {
         const index = objective.tasks.findIndex(t => t.id === id)
         return index < 0 ? 'unknown prerequisite' : 'task-' + (index + 1)
@@ -64,7 +64,7 @@ export function projectHandoff(project: ProjectView, observation: Capture, check
       currentState: freshness === 'match' && states.includes(task.state) ? task.state : 'blocked',
       criteria: task.criteria.map((criterion, ci) => ({
         ref: 'criterion-' + (ci + 1),
-        description: safeText(criterion.description),
+        description: safeText(criterion.description, objective.id === 'continuity'),
         recordedVerdict: verdicts.includes(criterion.verdict) ? criterion.verdict : 'unverified',
         currentVerdict: freshness === 'match' && verdicts.includes(criterion.verdict) ? criterion.verdict : 'unverified',
         reportedClaims: criterion.evidence.filter(e => e.kind === 'claim').length,
