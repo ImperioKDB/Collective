@@ -1,11 +1,13 @@
 import { fork, execFileSync, type ChildProcess } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import { createInterface } from 'node:readline'
 import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
 import { performancePass, percentile95, median, limits, type Trial } from './metrics.ts'
 import { workspaceEnvironment } from '../../src/portfolio/bridge.ts'
 import type { Workspace } from '../../src/portfolio/contracts.ts'
 import type { FixtureProfile } from '../../src/repository/intelligence.ts'
+import type { SeedPhase } from '../../src/portfolio/service.ts'
 
 if(process.platform!=='win32')throw Error('C10 requires Windows; NOT RUN on this platform')
 const sleep=(ms:number)=>new Promise<void>(resolve=>setTimeout(resolve,ms))
@@ -58,10 +60,12 @@ async function stop(child:ChildProcess){
   if(child.connected)child.send('stop',()=>{})
   if(!await exited){child.kill();throw Error('Graceful app cleanup failed')}
 }
-async function trial(profile:FixtureProfile):Promise<Trial>{
+type SetupPhase = {project:'dashboard'|'waitlist'; phase:SeedPhase; elapsedMs:number}
+async function trial(profile:FixtureProfile):Promise<Trial & {setupPhases:SetupPhase[]}>{
   let stage='browser startup'
   const browser=await chromium.launch(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{channel:'msedge'})
   let child:ChildProcess|undefined
+  const setupPhases:SetupPhase[]=[]
   try{
     const context=await browser.newContext({viewport:{width:1440,height:820},reducedMotion:'reduce'})
     let allowedOrigin=''
@@ -78,7 +82,12 @@ async function trial(profile:FixtureProfile):Promise<Trial>{
     stage='cold launch'
     const started=performance.now()
     child=fork(fileURLToPath(new URL('./serve.ts',import.meta.url)),[profile],
-      {execArgv:[],env:workspaceEnvironment(),stdio:['ignore','ignore','ignore','ipc']})
+      {execArgv:[],env:workspaceEnvironment(),stdio:['ignore','ignore','pipe','ipc']})
+    const lines=createInterface({input:child.stderr!})
+    lines.on('line',line=>{
+      const match=/^collective-scale-phase (dashboard|waitlist) (fixture-create|fixture-capture|memory-seed) (\d+(?:\.\d+)?)$/.exec(line)
+      if(match&&setupPhases.length<6)setupPhases.push({project:match[1] as SetupPhase['project'],phase:match[2] as SeedPhase,elapsedMs:Number(match[3])})
+    })
     const launch=await ready(child)
     allowedOrigin=launch.origin
     // Time includes the new app process, fixture generation, worker initialization,
@@ -133,12 +142,12 @@ async function trial(profile:FixtureProfile):Promise<Trial>{
     stage='session end'
     await page.getByRole('button',{name:'End session'}).click()
     await page.getByRole('heading',{name:'Session ended.'}).waitFor()
-    return {coldMs,baselineBytes,idleBytes,incrementalBytes,warmReadsMs,cachedP95Ms:percentile95(warmReadsMs),freshChecksMs}
+    return {coldMs,baselineBytes,idleBytes,incrementalBytes,warmReadsMs,cachedP95Ms:percentile95(warmReadsMs),freshChecksMs,setupPhases}
   }catch{throw Error('C10 incomplete: '+stage)}finally{
     try{if(child)await stop(child)}finally{await browser.close()}
   }
 }
-const results:Array<{profile:FixtureProfile;run:number;status:'PASS'|'FAIL'|'NOT RUN';metrics?:Trial;reason?:string}>=[]
+const results:Array<{profile:FixtureProfile;run:number;status:'PASS'|'FAIL'|'NOT RUN';metrics?:(Trial & {setupPhases:SetupPhase[]});reason?:string}>=[]
 // One small-profile reference, three separate cold app processes at the actual limit.
 for(const profile of ['standard','scale-2000','scale-2000','scale-2000'] as const){
   const run=results.length+1
