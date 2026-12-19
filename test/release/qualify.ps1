@@ -1,7 +1,8 @@
 param(
   [Parameter(Mandatory=$true)][ValidatePattern('^[0-9a-f]{40}$')][string]$ExpectedRevision,
   [switch]$OfflineConfirmed,
-  [switch]$PerformanceOnly
+  [switch]$PerformanceOnly,
+  [switch]$CollectorComparison
 )
 $ErrorActionPreference='Stop'
 $PSNativeCommandUseErrorActionPreference=$false
@@ -10,7 +11,7 @@ $root=(Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 Push-Location $root
 $priorEnv=@{}
 $evidence=$null
-$summary=[ordered]@{ schema=1; revision=$ExpectedRevision; mode=$(if($PerformanceOnly){'performance-only'}else{'full'}); status='NOT RUN'; steps=[ordered]@{} }
+$summary=[ordered]@{ schema=1; revision=$ExpectedRevision; mode=$(if($CollectorComparison){'collector-comparison'}elseif($PerformanceOnly){'performance-only'}else{'full'}); status='NOT RUN'; steps=[ordered]@{} }
 function Network-Observation {
   # Read-only Windows observations; never disable adapters or change policy.
   $physical=@(Get-NetAdapter -Physical -ErrorAction Stop | Where-Object Status -eq 'Up').Count
@@ -42,6 +43,7 @@ function Dist-Digest([string]$Directory) {
   [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes)).ToLowerInvariant()
 }
 try {
+  if($CollectorComparison -and $PerformanceOnly){throw 'Choose one diagnostic mode.'}
   if($env:OS -ne 'Windows_NT'){throw 'Windows qualification required.'}
   $nodeExe=(node -p 'process.execPath').Trim()
   if($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $nodeExe -PathType Leaf)){throw 'Pinned Node executable unavailable.'}
@@ -95,7 +97,10 @@ try {
   $env:COLLECTIVE_P14_SCREENSHOTS=Join-Path $evidence 'browser'
   $env:COLLECTIVE_P15_SCREENSHOTS=Join-Path $evidence 'failure-states'
   $summary.environment='Child process allowlist; no inherited provider credential variables. No OS or account credential stores changed.'
-  if($PerformanceOnly){
+  if($CollectorComparison){
+    $null=Run-Check 'collector-comparison' $nodeExe @('test/release/compare-collector.ts')
+    $summary.deferredFullChecks=@('build','full-regression','memory','browser','failure-states','C10-benchmark','source-archive','clean-package-install','clean-package-build','reproducible-dist','clean-package-regression')
+  }elseif($PerformanceOnly){
     # A failed focused check must not be mistaken for a full release run.
     $built=Run-Check 'build' $nodeExe @($npmCli,'run','build')
     if($built){
@@ -153,7 +158,7 @@ try {
   $summary.steps['offline-boundary-observation']=if($summary.networkBefore.disconnected -and $summary.networkAfter.disconnected){'PASS'}else{'FAIL'}
   $dirty=git status --porcelain
   $summary.steps['clean-worktree']=if($LASTEXITCODE -eq 0 -and !$dirty -and (git rev-parse HEAD) -eq $ExpectedRevision){'PASS'}else{'FAIL'}
-  $summary.status=if(@($summary.steps.Values | Where-Object {$_ -ne 'PASS'}).Count -eq 0){if($PerformanceOnly){'PERFORMANCE PASS'}else{'AUTOMATED PASS'}}else{'NO-GO'}
+  $summary.status=if(@($summary.steps.Values | Where-Object {$_ -ne 'PASS'}).Count -eq 0){if($CollectorComparison){'DIAGNOSTIC COMPLETE'}elseif($PerformanceOnly){'PERFORMANCE PASS'}else{'AUTOMATED PASS'}}else{'NO-GO'}
 } catch {
   $summary.status='NO-GO'
   $summary.blocker='Qualification stopped; inspect local environment and preceding message. No release approval.'
@@ -173,4 +178,4 @@ try {
   Write-Host $json
   Pop-Location
 }
-if($summary.status -notin @('AUTOMATED PASS','PERFORMANCE PASS')){exit 1}
+if($summary.status -notin @('AUTOMATED PASS','PERFORMANCE PASS','DIAGNOSTIC COMPLETE')){exit 1}
