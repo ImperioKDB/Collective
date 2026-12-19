@@ -69,6 +69,12 @@ test('P1.4 source-bound projection redacts arbitrary local text and reopens stal
   assert.deepEqual(canonical(renderMarkdown(clean)),clean)
   assert.equal(clean.objectives[0].tasks[0].currentState,'done')
 
+  const broker=new HandoffBroker(input=>service.observe(input),Date.now,()=>{})
+  t.after(()=>broker.close())
+  const expiry=Date.now()+300_000
+  const origin='http://127.0.0.1:12345'
+  const p=expectPreview(await broker.preview({project:'waitlist',expected:current().version},expiry))
+  const g=expectGrant(await broker.share('grant',{previewId:p.previewId,confirmed:true},origin,expiry))
   // Change only an internally generated fixture. HEAD remains unchanged.
   writeFileSync(join(fixtures.roots.get('waitlist')!,'quality.txt'),'changed synthetic quality requirement\n')
   const stale=await observe()
@@ -81,6 +87,18 @@ test('P1.4 source-bound projection redacts arbitrary local text and reopens stal
   assert.equal(stale.objectives[0].tasks[0].currentState,'blocked')
   assert.match(stale.nextAction,/Refresh and reconcile source/)
   assert.deepEqual(canonical(renderMarkdown(stale)),stale)
+  const comparison=await broker.read(g.token,{method:'compare_revision',arguments:{checkpointId:g.checkpointId}})
+  assert.ok(comparison.ok&&'comparison' in comparison)
+  assert.equal(comparison.comparison.result,'changed')
+  assert.equal((await broker.read(g.token,{method:'get_checkpoint',arguments:{}})).ok,false)
+  assert.equal((await broker.share('export',{previewId:p.previewId,confirmed:true},origin,expiry)).ok,false)
+  const stalePreview=expectPreview(await broker.preview({project:'waitlist',expected:current().version},expiry))
+  assert.equal(stalePreview.projection.freshness,'changed')
+  const staleGrant=expectGrant(await broker.share('grant',{previewId:stalePreview.previewId,confirmed:true},origin,expiry))
+  const staleRead=await broker.read(staleGrant.token,{method:'get_checkpoint',arguments:{}})
+  assert.ok(staleRead.ok&&'projection' in staleRead)
+  assert.deepEqual(staleRead.projection,canonical(stalePreview.markdown))
+  assert.equal(staleRead.projection.objectives[0].tasks[0].criteria[0].currentVerdict,'unverified')
   const refreshed=await service.execute({kind:'refresh',project:'waitlist',expected:current().version})
   assert.equal(refreshed.ok,true,JSON.stringify(refreshed))
   assert.equal(current().objectives[0].tasks[0].state,'blocked')
