@@ -22,7 +22,8 @@ const SCALE_ENTRIES = 8192
 const SCALE_SCAN_MS = 30000
 const SCALE_GIT_BUFFER = 512 * 1024
 const sha = (data: string | Buffer) => createHash('sha256').update(data).digest('hex')
-const stamp = (s: Stats) => [s.dev, s.ino, s.birthtimeMs, s.size, s.mtimeMs, s.ctimeMs, s.mode]
+const stamp = (s: Stats) => ({ dev:s.dev, ino:s.ino, birthtimeMs:s.birthtimeMs, size:s.size, mtimeMs:s.mtimeMs, ctimeMs:s.ctimeMs, mode:s.mode, nlink:s.nlink })
+type PathStamp = ReturnType<typeof stamp>
 const identity = (s: Stats) => [s.dev, s.ino, s.birthtimeMs].join(':')
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
@@ -41,19 +42,27 @@ function remaining(deadline: number) {
 }
 function statAt(path: string) {
   const s = lstatSync(path)
-  requireThat(!s.isSymbolicLink() && realpathSync(path) === path)
+  requireThat(!s.isSymbolicLink() && realpathSync.native(path) === path)
   requireThat(s.isDirectory() || (s.isFile() && s.nlink === 1))
   return s
 }
-function readBounded(path: string, limit: number, deadline: number) {
+// For worktree files the caller brackets reads with complete validated pre/post
+// snapshots. Other reads retain their own immediate pathname checks. In both
+// cases an opened descriptor must match the allowed ordinary file BEFORE any
+// bytes are read, and its identity, size, times, mode and link count must still
+// match afterward. The pre/post snapshots also reject path replacement.
+function readBounded(path: string, limit: number, deadline: number, expected?: PathStamp) {
   remaining(deadline)
-  const before = statAt(path)
-  requireThat(before.isFile())
+  const before = expected ?? (() => {
+    const s = statAt(path)
+    requireThat(s.isFile())
+    return stamp(s)
+  })()
   requireThat(before.size <= limit, 'limit')
   const fd = openSync(path, constants.O_RDONLY | (process.platform === 'win32' ? 0 : (constants.O_NOFOLLOW ?? 0)))
   try {
-    requireThat(same(stamp(before), stamp(fstatSync(fd))), 'changed-during-scan')
-    // Bound by the pre-read size as well as the limit; any growth is refused.
+    const opened = fstatSync(fd)
+    requireThat(opened.isFile() && opened.nlink === 1 && same(before, stamp(opened)), 'changed-during-scan')
     const buf = Buffer.alloc(before.size + 1)
     let n = 0
     while (n < buf.length) {
@@ -63,7 +72,8 @@ function readBounded(path: string, limit: number, deadline: number) {
       n += got
     }
     requireThat(n <= limit, 'limit')
-    requireThat(n === before.size && same(stamp(before), stamp(fstatSync(fd))) && same(stamp(before), stamp(statAt(path))), 'changed-during-scan')
+    requireThat(n === before.size && same(before, stamp(fstatSync(fd))), 'changed-during-scan')
+    if (!expected) requireThat(same(before, stamp(statAt(path))), 'changed-during-scan')
     return buf.subarray(0, n)
   } finally { closeSync(fd) }
 }
@@ -110,7 +120,7 @@ const records = (s: string) => {
 }
 
 export class FixtureIntelligence {
-  #home = realpathSync(mkdtempSync(join(tmpdir(), 'collective-intel-')))
+  #home = realpathSync.native(mkdtempSync(join(tmpdir(), 'collective-intel-')))
   #homeIdentity = identity(lstatSync(this.#home))
   #fixtures = new Map<string, Fixture>()
   #active = new Set<string>()
@@ -202,12 +212,14 @@ export class FixtureIntelligence {
     requireThat(readBounded(join(this.#home, 'empty-config'), MAX_FILE, deadline).length === 0)
     requireThat(names(join(this.#home, 'no-hooks'), deadline).length === 0)
     const found = names(f.root, deadline, this.#maxEntries)
+    const worktreeFiles: [string, PathStamp][] = []
     for (const name of found) {
       if (name === '.git') continue
       requireThat(this.#fileSet.has(name)) // Unknown paths are rejected before reading their contents.
       const s = statAt(join(f.root, name))
       requireThat(s.isFile())
       requireThat(s.size <= MAX_FILE, 'limit')
+      worktreeFiles.push([name, stamp(s)])
     }
     let count = 0, bytes = 0
     const metadata: unknown[] = []
@@ -235,21 +247,25 @@ export class FixtureIntelligence {
     requireThat(readBounded(join(git, 'HEAD'), MAX_FILE, deadline).toString('utf8').trim() === 'ref: refs/heads/main')
     const head = readBounded(join(git, 'refs', 'heads', 'main'), MAX_FILE, deadline).toString('utf8').trim()
     requireThat(/^[0-9a-f]{40}$/.test(head))
-    return { found, head, metadata, config }
+    return { found, head, metadata, config, worktreeFiles }
   }
 
   #sample(f: Fixture, standard: string, deadline: number) {
     const pre = this.#preflight(f, deadline)
     // Reject nonordinary index entries and hidden worktree flags before status.
-    const stages = records(this.#git(f.root, ['ls-files', '--stage', '-z'], deadline))
+    // Read stage and flag together in one fixed read-only Git invocation.
+    // 'H' is an ordinary cached entry; lowercase and other tags are refused.
+    // Reconstruct the previous fingerprint inputs in the original order.
+    const entries = records(this.#git(f.root, ['ls-files', '-v', '--stage', '-z'], deadline))
+    const stages: string[] = [], flags: string[] = []
     const tracked = new Set<string>()
-    for (const line of stages) {
-      const match = /^(?:100644|100755) [0-9a-f]{40} 0\t(.+)$/.exec(line)
+    for (const line of entries) {
+      const match = /^H (?:100644|100755) [0-9a-f]{40} 0\t(.+)$/.exec(line)
       requireThat(match && this.#fileSet.has(match[1]) && !tracked.has(match[1]))
       tracked.add(match[1])
+      stages.push(line.slice(2))
+      flags.push('H ' + match[1])
     }
-    const flags = records(this.#git(f.root, ['ls-files', '-v', '-z'], deadline))
-    requireThat(flags.length === tracked.size && flags.every(line => line.startsWith('H ') && tracked.has(line.slice(2))))
     const changes = records(this.#git(f.root, ['status', '--porcelain=v1', '-z', '--untracked-files=all', '--no-renames'], deadline))
     const changedPaths = new Set<string>()
     for (const line of changes) {
@@ -257,13 +273,13 @@ export class FixtureIntelligence {
       requireThat(/^(?:\?\?|[ MAD][ MAD]) $/.test(line.slice(0, 3)) && line.slice(0, 2) !== '  ' && this.#fileSet.has(name) && !changedPaths.has(name))
       changedPaths.add(name)
     }
-    const digests = pre.found.filter(n => n !== '.git').map(n => [n, sha(readBounded(join(f.root, n), MAX_FILE, deadline))])
+    const digests = pre.worktreeFiles.map(([n, expected]) => [n, sha(readBounded(join(f.root, n), MAX_FILE, deadline, expected))])
     const post = this.#preflight(f, deadline)
     requireThat(same(pre, post), 'changed-during-scan')
     return { head: pre.head, artifact: pre.found.includes('artifact.txt'),
       state: changes.length ? 'dirty' as const : 'clean' as const,
       fingerprint: sha(JSON.stringify([f.project, f.worktree, standard, pre.head, stages, flags, changes, digests])),
-      metadata: pre.metadata }
+      metadata: pre.metadata, worktreeFiles: pre.worktreeFiles }
   }
 
   async capture(project: string, grant: string, standard = 'standard-1'): Promise<Capture> {
