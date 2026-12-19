@@ -9,13 +9,18 @@ import { join } from 'node:path'
 // Not a sandbox against a malicious process running as the same OS user.
 const projects = ['dashboard', 'waitlist'] as const
 const files = ['artifact.txt', 'notes.txt', 'package-lock.json', 'quality.txt', 'status.txt']
-const fileSet = new Set(files)
+export type FixtureProfile = 'standard' | 'scale-2000'
+// Only a trusted qualification caller may select the fixed 2,000-file profile.
+const scaleFiles = Array.from({length:1996},(_,i)=>'scale-'+String(i+1).padStart(4,'0')+'.txt')
 const metadataDirs = new Set(['hooks', 'info', 'logs', 'logs/refs', 'logs/refs/heads', 'objects', 'objects/info', 'objects/pack', 'refs', 'refs/heads', 'refs/tags'])
 const metadataFiles = new Set(['HEAD', 'config', 'index', 'COMMIT_EDITMSG', 'description', 'refs/heads/main', 'logs/HEAD', 'logs/refs/heads/main'])
 const MAX_ENTRIES = 256
 const MAX_FILE = 64 * 1024
 const MAX_META_BYTES = 4 * 1024 * 1024
 const MAX_SCAN_MS = 8000
+const SCALE_ENTRIES = 8192
+const SCALE_SCAN_MS = 30000
+const SCALE_GIT_BUFFER = 512 * 1024
 const sha = (data: string | Buffer) => createHash('sha256').update(data).digest('hex')
 const stamp = (s: Stats) => [s.dev, s.ino, s.birthtimeMs, s.size, s.mtimeMs, s.ctimeMs, s.mode]
 const identity = (s: Stats) => [s.dev, s.ino, s.birthtimeMs].join(':')
@@ -48,7 +53,8 @@ function readBounded(path: string, limit: number, deadline: number) {
   const fd = openSync(path, constants.O_RDONLY | (process.platform === 'win32' ? 0 : (constants.O_NOFOLLOW ?? 0)))
   try {
     requireThat(same(stamp(before), stamp(fstatSync(fd))), 'changed-during-scan')
-    const buf = Buffer.alloc(limit + 1)
+    // Bound by the pre-read size as well as the limit; any growth is refused.
+    const buf = Buffer.alloc(before.size + 1)
     let n = 0
     while (n < buf.length) {
       remaining(deadline)
@@ -61,13 +67,13 @@ function readBounded(path: string, limit: number, deadline: number) {
     return buf.subarray(0, n)
   } finally { closeSync(fd) }
 }
-function names(dir: string, deadline: number) {
+function names(dir: string, deadline: number, maxEntries = MAX_ENTRIES) {
   const out: string[] = []
   const handle = opendirSync(dir)
   try {
     for (let entry = handle.readSync(); entry; entry = handle.readSync()) {
       remaining(deadline)
-      requireThat(out.length < MAX_ENTRIES, 'limit')
+      requireThat(out.length < maxEntries, 'limit')
       out.push(entry.name)
     }
   } finally { handle.closeSync() }
@@ -110,7 +116,19 @@ export class FixtureIntelligence {
   #active = new Set<string>()
   #closed = false
 
-  constructor() {
+  readonly #fileSet: Set<string>
+  readonly #maxEntries: number
+  readonly #scanMs: number
+  readonly #gitBuffer: number
+  readonly #profile: FixtureProfile
+
+  constructor(profile: FixtureProfile = 'standard') {
+    if (profile !== 'standard' && profile !== 'scale-2000') throw Error('invalid fixture profile')
+    this.#profile = profile
+    this.#fileSet = new Set(profile === 'scale-2000' ? [...files, ...scaleFiles] : files)
+    this.#maxEntries = profile === 'scale-2000' ? SCALE_ENTRIES : MAX_ENTRIES
+    this.#scanMs = profile === 'scale-2000' ? SCALE_SCAN_MS : MAX_SCAN_MS
+    this.#gitBuffer = profile === 'scale-2000' ? SCALE_GIT_BUFFER : MAX_FILE
     mkdirSync(join(this.#home, 'no-hooks'))
     writeFileSync(join(this.#home, 'empty-config'), '')
   }
@@ -127,8 +145,8 @@ export class FixtureIntelligence {
     return execFileSync('git', ['--no-optional-locks', '-c', 'core.fsmonitor=false',
       '-c', 'core.hooksPath=' + join(this.#home, 'no-hooks'), '-c', 'core.autocrlf=false',
       '-c', 'commit.gpgSign=false', ...args], {
-      cwd: root, env, encoding: 'utf8', timeout: Math.min(2000, remaining(deadline)),
-      maxBuffer: MAX_FILE, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'],
+      cwd: root, env, encoding: 'utf8', timeout: Math.min(this.#profile === 'scale-2000' ? 10000 : 2000, remaining(deadline)),
+      maxBuffer: this.#gitBuffer, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'],
     })
   }
 
@@ -140,11 +158,19 @@ export class FixtureIntelligence {
     requireThat(identity(statAt(this.#home)) === this.#homeIdentity)
     const root = join(this.#home, project)
     mkdirSync(root)
-    const deadline = performance.now() + MAX_SCAN_MS
+    const deadline = performance.now() + this.#scanMs
     this.#git(root, ['init', '-q', '--template=', '--object-format=sha1', '-b', 'main'], deadline)
     for (const name of files.filter(n => n !== 'notes.txt'))
       writeFileSync(join(root, name), project + ' synthetic ' + name + '\n')
-    this.#git(root, ['add', '--', 'artifact.txt', 'package-lock.json', 'quality.txt', 'status.txt'], deadline)
+    if (this.#profile === 'scale-2000') {
+      for (const name of scaleFiles) {
+        remaining(deadline)
+        writeFileSync(join(root, name), project + ' generated synthetic scale data\n', { flag:'wx' })
+      }
+      // This root was newly created by this object, never selected by the user.
+      this.#git(root, ['add', '--', '.'], deadline)
+      requireThat(records(this.#git(root, ['ls-files','-z'], deadline)).length === 2000)
+    } else this.#git(root, ['add', '--', 'artifact.txt', 'package-lock.json', 'quality.txt', 'status.txt'], deadline)
     this.#git(root, ['-c', 'user.name=Collective Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', 'synthetic baseline'], deadline)
     const f: Fixture = { project, root, rootIdentity: identity(statAt(root)),
       gitIdentity: identity(statAt(join(root, '.git'))), worktree: randomUUID(), grant: randomUUID() }
@@ -172,10 +198,10 @@ export class FixtureIntelligence {
     requireThat(gs.isDirectory() && identity(gs) === f.gitIdentity, 'unavailable')
     requireThat(readBounded(join(this.#home, 'empty-config'), MAX_FILE, deadline).length === 0)
     requireThat(names(join(this.#home, 'no-hooks'), deadline).length === 0)
-    const found = names(f.root, deadline)
+    const found = names(f.root, deadline, this.#maxEntries)
     for (const name of found) {
       if (name === '.git') continue
-      requireThat(fileSet.has(name)) // Unknown paths are rejected before reading their contents.
+      requireThat(this.#fileSet.has(name)) // Unknown paths are rejected before reading their contents.
       const s = statAt(join(f.root, name))
       requireThat(s.isFile())
       requireThat(s.size <= MAX_FILE, 'limit')
@@ -183,8 +209,8 @@ export class FixtureIntelligence {
     let count = 0, bytes = 0
     const metadata: unknown[] = []
     const walk = (dir: string, rel: string) => {
-      for (const name of names(dir, deadline)) {
-        requireThat(++count <= MAX_ENTRIES, 'limit')
+      for (const name of names(dir, deadline, this.#maxEntries)) {
+        requireThat(++count <= this.#maxEntries, 'limit')
         const key = rel ? rel + '/' + name : name
         const path = join(dir, name)
         const s = statAt(path)
@@ -216,7 +242,7 @@ export class FixtureIntelligence {
     const tracked = new Set<string>()
     for (const line of stages) {
       const match = /^(?:100644|100755) [0-9a-f]{40} 0\t(.+)$/.exec(line)
-      requireThat(match && fileSet.has(match[1]) && !tracked.has(match[1]))
+      requireThat(match && this.#fileSet.has(match[1]) && !tracked.has(match[1]))
       tracked.add(match[1])
     }
     const flags = records(this.#git(f.root, ['ls-files', '-v', '-z'], deadline))
@@ -225,7 +251,7 @@ export class FixtureIntelligence {
     const changedPaths = new Set<string>()
     for (const line of changes) {
       const name = line.slice(3)
-      requireThat(/^(?:\?\?|[ MAD][ MAD]) $/.test(line.slice(0, 3)) && line.slice(0, 2) !== '  ' && fileSet.has(name) && !changedPaths.has(name))
+      requireThat(/^(?:\?\?|[ MAD][ MAD]) $/.test(line.slice(0, 3)) && line.slice(0, 2) !== '  ' && this.#fileSet.has(name) && !changedPaths.has(name))
       changedPaths.add(name)
     }
     const digests = pre.found.filter(n => n !== '.git').map(n => [n, sha(readBounded(join(f.root, n), MAX_FILE, deadline))])
@@ -244,7 +270,7 @@ export class FixtureIntelligence {
     if (this.#active.has(project)) return unknown('busy')
     this.#active.add(project)
     try {
-      const deadline = performance.now() + MAX_SCAN_MS
+      const deadline = performance.now() + this.#scanMs
       const first = this.#sample(f, standard, deadline)
       // Permit cancellation/revocation and a competing request between samples.
       await new Promise<void>(resolve => setImmediate(resolve))
