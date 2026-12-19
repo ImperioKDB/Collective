@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {readdirSync,writeFileSync} from 'node:fs'
+import {readdirSync,writeFileSync,readFileSync,lstatSync} from 'node:fs'
 import {join} from 'node:path'
 import {FixtureIntelligence} from '../src/repository/intelligence.ts'
 import {renderMarkdown} from '../src/handoff/projection.ts'
@@ -14,7 +14,17 @@ test('P1.5 qualification scale profile verifies 2000 tracked files without widen
   t.after(()=>{standard.close();large.close()})
   const small=standard.create('dashboard'),big=large.create('dashboard')
   assert.equal(readdirSync(big.root).filter(n=>n!=='.git').length,2000)
-  assert.equal((await standard.capture(small.project,small.grant)).kind,'observed')
+  // Keep the original small capture after large-fixture creation, including
+  // under parallel suite load. Report the bounded refusal reason, never retry.
+  const smallResult=await standard.capture(small.project,small.grant)
+  assert.equal(smallResult.kind,'observed',JSON.stringify(smallResult))
+  const names=readdirSync(big.root).filter(n=>/^scale-\d{4}\.txt$/.test(n))
+  assert.equal(names.length,1996)
+  for(const name of names){
+    const path=join(big.root,name),s=lstatSync(path)
+    assert.ok(s.isFile()&&!s.isSymbolicLink()&&s.nlink===1)
+    assert.equal(readFileSync(path,'utf8'),'dashboard generated synthetic scale data\n')
+  }
   writeFileSync(join(small.root,'scale-0001.txt'),'not in standard scope')
   assert.deepEqual(await standard.capture(small.project,small.grant),{kind:'unknown',reason:'unsupported'})
   const before=await large.capture(big.project,big.grant)
